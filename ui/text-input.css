@@ -1,0 +1,16 @@
+input:not(
+  [type="checkbox"],
+  [type="radio"],
+  [type="range"],
+  [type="color"],
+  [type="file"],
+  [type="button"],
+  [type="submit"],
+  [type="reset"],
+  [type="image"],
+  [type="hidden"]
+):focus,
+textarea:focus {
+  outline: none;
+  box-shadow: none;
+}

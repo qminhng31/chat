@@ -1,0 +1,268 @@
+<div class="min-w-0 w-full bg-white p-5 shadow">
+
+    <!-- 2 columns: calendar (left) + selected panel (right) -->
+    <div class="mt-0 flex flex-wrap items-stretch gap-4 min-w-0">
+
+        <!-- LEFT: Calendar column (Header + grid in 1 block) -->
+        <div class="relative min-w-0 flex-[999_1_620px]">
+
+            <!-- Header -->
+            <div class="relative flex items-center justify-between gap-2 sm:gap-3">
+
+                <!-- Center group -->
+                <div class="flex-1 flex justify-center min-w-0" (click)="$event.stopPropagation()">
+                    <div
+                        class="flex h-10 items-stretch overflow-hidden rounded-2xl border border-blue-200 bg-blue-50 shadow-sm max-w-full">
+
+                        <!-- Prev -->
+                        <button type="button"
+                            class="w-9 sm:w-11 flex items-center justify-center text-sm font-semibold text-blue-900 hover:bg-blue-100 disabled:opacity-50"
+                            (click)="prevMonth()" [disabled]="!canPrevMonth()">
+                            <i class="fa-solid fa-angle-left"></i>
+                        </button>
+
+                        <div class="w-px bg-blue-200"></div>
+
+                        <!-- Month label (RESPONSIVE) -->
+                        <button type="button"
+                            class="flex items-center justify-center gap-1 sm:gap-2 font-semibold text-blue-900 hover:bg-blue-100 px-2 sm:px-4 min-w-0"
+                            (click)="togglePicker()">
+
+                            <span
+                                class="truncate text-xs sm:text-sm md:text-base max-w-[110px] sm:max-w-[160px] md:max-w-none">
+                                {{ monthLabel() }}
+                            </span>
+
+                            <i class="fa-solid fa-angle-down text-blue-900 text-xs sm:text-sm"></i>
+                        </button>
+
+                        <div class="w-px bg-blue-200"></div>
+
+                        <!-- Next -->
+                        <button type="button"
+                            class="w-9 sm:w-11 flex items-center justify-center text-sm font-semibold text-blue-900 hover:bg-blue-100 disabled:opacity-50"
+                            (click)="nextMonth()" [disabled]="!canNextMonth()">
+                            <i class="fa-solid fa-angle-right"></i>
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="shrink-0 flex items-center gap-3">
+                    <!-- Refresh -->
+                    <button type="button"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 shadow-sm bg-white text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+                        (click)="refreshCalendar()" [disabled]="loading()">
+                        <i class="fa-solid fa-arrow-rotate-right" [class.animate-spin]="refreshing() || loading()"></i>
+                    </button>
+
+                    <!-- Today -->
+                    <button type="button"
+                        class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 shadow-sm bg-white px-3 text-xs sm:text-sm font-semibold text-gray-800 hover:bg-gray-100"
+                        (click)="goToday()">
+                        Hôm nay
+                    </button>
+                </div>
+
+                <!-- Picker popover -->
+                @if (pickerOpen()) {
+                <div class="absolute left-1/2 top-12 z-20 w-[270px] -translate-x-1/2 rounded-2xl border border-gray-300 bg-white p-3 shadow-xl"
+                    (click)="$event.stopPropagation()">
+
+                    <div class="flex items-center justify-between -mt-1">
+                        <div class="text-sm font-semibold text-gray-900">Chọn tháng</div>
+                        <button type="button"
+                            class="h-8 w-8 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                            (click)="closePicker()" title="Đóng">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <div class="mt-2">
+                        <div
+                            class="flex h-11 items-stretch overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+
+                            <button type="button"
+                                class="w-12 flex items-center justify-center text-gray-700 hover:bg-gray-200 disabled:opacity-40"
+                                (click)="decPickerYear()" [disabled]="pickerYear() <= minYear()">
+                                <i class="fa-solid fa-angle-left"></i>
+                            </button>
+
+                            <div class="w-px bg-gray-200"></div>
+
+                            <div class="flex-1 relative min-w-0 hover:bg-gray-50">
+                                <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                                    <span class="text-lg font-bold text-gray-900 tabular-nums">
+                                        {{ pickerYear() }}
+                                    </span>
+                                </div>
+
+                                <!-- select -->
+                                <select class="absolute inset-0 w-full h-full opacity-0"
+                                    (change)="setPickerYear(($any($event.target).value))">
+                                    @for (y of yearOptions(); track y) {
+                                    <option [value]="y" [selected]="y === pickerYear()">
+                                        {{ y }}
+                                    </option>
+                                    }
+                                </select>
+                                <i
+                                    class="fa-solid fa-angle-down pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            </div>
+
+                            <div class="w-px bg-gray-200"></div>
+
+                            <button type="button"
+                                class="w-12 flex items-center justify-center text-gray-700 hover:bg-gray-200 disabled:opacity-40"
+                                (click)="incPickerYear()" [disabled]="pickerYear() >= maxYear()">
+                                <i class="fa-solid fa-angle-right"></i>
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-3 gap-2">
+                        @for (m of monthOptions; track m.value) {
+                        <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition"
+                            [disabled]="isMonthDisabled(pickerYear(), m.value)" [ngClass]="monthBtnClass(m.value)"
+                            (click)="pickMonthYear(pickerYear(), m.value)">
+                            {{ m.label }}
+                        </button>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+
+            <!-- Err (nằm trong cột calendar luôn) -->
+            @if (err()) {
+            <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {{ err() }}
+            </div>
+            }
+
+            <!-- Week header -->
+            <div class="mt-4 grid grid-cols-7 gap-2 text-center text-xs font-semibold text-gray-500">
+                @for (w of weekdayHeaders; track w) {
+                <div class="py-2">{{ w }}</div>
+                }
+            </div>
+
+            <!-- Overlay loading -->
+            @if (loading() || refreshing()) {
+            <div
+                class="absolute inset-x-0 top-20 bottom-0 z-30 rounded-2xl bg-white/70 backdrop-blur-[3px] flex items-center justify-center">
+            </div>
+            }
+
+            <!-- Grid -->
+            <div class="mt-2 grid grid-cols-7 gap-2 min-w-0 items-start">
+                @for (c of cells(); track c.key) {
+                <div class="w-full rounded-xl border p-2 flex flex-col min-w-0 h-auto min-h-[100px]" [ngClass]="[
+                    cellBgClass(c),
+                    selectedClass(c),
+                    (c.inMonth && c.inRange)
+                    ? 'hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300'
+                    : 'opacity-70'
+                ]" (click)="onCellClick(c)">
+
+                    <!-- Ngày -->
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="text-[12px] sm:text-sm font-semibold flex items-center justify-center
+                        h-6 w-6 -m-1 rounded-full transition"
+                            [ngClass]="isToday(c) && c.inMonth && c.inRange ? 'bg-red-700 text-white' : ''">
+                            {{ c.date.getUTCDate() }}
+                        </div>
+                    </div>
+
+                    <div class="flex-1"></div>
+
+                    <!-- Nội dung đáy -->
+                    <div class="mt-1 min-w-0 space-y-0.5">
+                        @if (c.inMonth && c.inRange && c.item?.priceSourceName) {
+                        <div class="text-[10px] sm:text-[11px] text-gray-500 break-words">
+                            {{ c.item?.priceSourceName }}
+                        </div>
+                        }
+
+                        <div class="text-[10px] sm:text-[10.5px] font-semibold break-words">
+                            {{ priceText(c) }}
+                        </div>
+                    </div>
+
+                </div>
+                }
+            </div>
+
+        </div>
+
+        <!-- RIGHT: Selected day panel riêng -->
+        <div class="w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm flex flex-col
+           flex-[1_1_clamp(270px,_26%,_340px)]">
+            <div class="text-base font-bold text-gray-900">Ngày đang chọn</div>
+
+            @if (selectedDay(); as sd) {
+            <div class="mt-2 space-y-2 flex-1">
+
+                <div class="text-gray-700">
+                    <span class="font-semibold">{{ formatYmdToVn(sd) }}</span>
+                </div>
+
+                @if (selectedItem(); as item) {
+                <div class="flex items-center justify-between">
+                    <div class="text-sm text-gray-600">Trạng thái</div>
+                    <span class="px-3 py-1 rounded-full border text-xs font-semibold"
+                        [ngClass]="statusBadgeClass(item.status)">
+                        {{ statusLabel(item.status) }}
+                    </span>
+                </div>
+                }
+
+                @if (selectedItem(); as item) {
+                <div class="flex items-center justify-between">
+                    <div class="text-sm text-gray-600">Giá</div>
+                    <div class="font-semibold text-gray-900 text-sm">
+                        {{ item.price.toLocaleString('vi-VN') }}đ
+                    </div>
+                </div>
+                }
+
+                @if (selectedItem(); as item) {
+                <div class="flex items-center justify-between text-sm text-gray-600">
+                    <span>Nguồn giá</span>
+                    <span class="text-right">
+                        @if (priceRuleDisplay(selectedItem()); as pr) {
+                        @if (pr.label) {
+                        <div class="text-xs font-semibold text-gray-900">
+                            {{ pr.label }}
+                        </div>
+                        }
+
+                        @if (pr.name) {
+                        <div class="flex items-baseline gap-2">
+                            <div class="text-sm font-semibold text-gray-900">
+                                {{ pr.name }}
+                            </div>
+
+                            @if (pr.code) {
+                            <div class="text-xs font-medium text-gray-500">
+                                Mã: {{ pr.code }}
+                            </div>
+                            }
+                        </div>
+                        }
+                        }
+                    </span>
+                </div>
+                }
+
+            </div>
+            } @else {
+            <div class="mt-3 text-xs text-gray-500">
+                Hãy chọn một ngày trên lịch để xem chi tiết.
+            </div>
+            }
+        </div>
+
+    </div>
+</div>

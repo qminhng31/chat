@@ -1,0 +1,575 @@
+<div class="bg-white p-5 shadow-sm">
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <div class="text-lg font-bold text-gray-900">Thành viên</div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="button"
+                class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60"
+                (click)="refreshMembers()" [disabled]="membersLoading || membersReloading">
+                <i class="fa-solid fa-arrow-rotate-right" [class.animate-spin]="membersLoading || membersReloading"></i>
+            </button>
+
+            <div class="relative" clickOutside (clickOutside)="closeAddMenu()">
+                <button type="button"
+                    class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50"
+                    title="Thêm" (click)="toggleAddMenu(); $event.stopPropagation()">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+
+                @if (showAddMenu) {
+                <div
+                    class="absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                    @if (adminOrHost) {
+                    <button type="button"
+                        class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50"
+                        (click)="openAddManager(); closeAddMenu()">
+                        <i class="fa-solid fa-user-tie w-4 text-gray-500"></i>
+                        Thêm quản lý
+                    </button>
+                    }
+
+                    @if (canManageAgents) {
+                    <button type="button"
+                        class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50"
+                        (click)="openAddAgent(); closeAddMenu()">
+                        <i class="fa-solid fa-user w-4 text-gray-500"></i>
+                        Thêm môi giới
+                    </button>
+                    }
+                </div>
+                }
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <div class="text-sm text-gray-500">Hiện</div>
+                <div class="relative">
+                    <select
+                        class="w-18 appearance-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm outline-none hover:bg-gray-50"
+                        [ngModel]="membersPageSize" (ngModelChange)="onMembersChangePageSize($event)">
+                        @for (n of membersPageSizeOptions; track $index) {
+                        <option [ngValue]="n">{{ n }}</option>
+                        }
+                    </select>
+                    <i
+                        class="fa-solid fa-chevron-down pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                </div>
+                <div class="text-sm text-gray-500">thành viên/trang</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="mt-4 rounded-2xl border border-gray-200 bg-gray-50/60 p-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div class="min-w-0 flex-1">
+                <div class="mb-1 text-xs font-semibold text-gray-600">
+                    Tìm kiếm
+                </div>
+
+                <div class="relative w-full">
+                    <input
+                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm outline-none hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                        [(ngModel)]="memberKeyword" placeholder="Tên/mã người dùng/email/số điện thoại"
+                        (keydown.enter)="searchMembers()" />
+
+                    @if (memberKeyword.trim()) {
+                    <button type="button"
+                        class="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-500"
+                        (mousedown)="$event.preventDefault()" (click)="memberKeyword=''" aria-label="Xoá" title="Xoá">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                    }
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button"
+                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                    (click)="searchMembers()" [disabled]="membersLoading || membersReloading">
+                    Tìm kiếm
+                </button>
+
+                <button type="button"
+                    class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+                    (click)="clearMemberSearch()" [disabled]="membersLoading || membersReloading">
+                    Hủy tìm kiếm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global errors -->
+    @if (membersErr) {
+    <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        {{ membersErr }}
+    </div>
+    }
+
+    <!-- ===== Members card ===== -->
+    <div class="mt-4 overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
+        <!-- Tabs -->
+        <div class="border-b border-gray-200">
+            <div class="flex flex-wrap items-stretch">
+                <button type="button" (click)="onMemberTabChange('all')"
+                    class="border-b-2 border-r border-r-gray-200 px-4 py-3 text-[13px] font-semibold uppercase transition"
+                    [ngClass]="memberTab === 'all'
+                        ? 'border-b-blue-500 bg-blue-50 text-gray-900'
+                        : 'border-b-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-700'">
+                    Tất cả
+                    <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-bold text-gray-700">
+                        {{ membersTotalAll }}
+                    </span>
+                </button>
+
+                <button type="button" (click)="onMemberTabChange('managers')"
+                    class="border-b-2 border-r border-r-gray-200 px-4 py-3 text-[13px] font-semibold uppercase transition"
+                    [ngClass]="memberTab === 'managers'
+                        ? 'border-b-blue-500 bg-blue-50 text-gray-900'
+                        : 'border-b-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-700'">
+                    Quản lý
+                    <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-bold text-gray-700">
+                        {{ membersTotalManagers }}
+                    </span>
+                </button>
+
+                <button type="button" (click)="onMemberTabChange('agents')"
+                    class="border-b-2 border-r border-r-gray-200 px-4 py-3 text-[13px] font-semibold uppercase transition"
+                    [ngClass]="memberTab === 'agents'
+                        ? 'border-b-blue-500 bg-blue-50 text-gray-900'
+                        : 'border-b-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-700'">
+                    Môi giới
+                    <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-bold text-gray-700">
+                        {{ membersTotalAgents }}
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="bg-blue-50 p-4">
+            @if (membersLoading || membersReloading) {
+            <div class="py-6 text-center text-sm text-gray-500">
+                Đang tải...
+            </div>
+            } @else {
+            @switch (memberTab) {
+            @case ('all') {
+            <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                @for (m of managers; track m.userCode) {
+                <ng-container [ngTemplateOutlet]="managerCardTpl" [ngTemplateOutletContext]="{ m: m }"></ng-container>
+                }
+
+                @for (a of agents; track a.userCode) {
+                <ng-container [ngTemplateOutlet]="agentCardTpl" [ngTemplateOutletContext]="{ a: a }"></ng-container>
+                }
+
+                @if ((managers.length + agents.length) === 0) {
+                <div class="col-span-full py-6 text-center text-sm text-gray-500">
+                    Không có thành viên nào
+                </div>
+                }
+            </div>
+            }
+
+            @case ('managers') {
+            <div class="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                @for (m of managers; track m.userCode) {
+                <ng-container [ngTemplateOutlet]="managerCardTpl" [ngTemplateOutletContext]="{ m: m }"></ng-container>
+                }
+
+                @if (managers.length === 0) {
+                <div class="col-span-full py-6 text-center text-sm text-gray-500">
+                    Không có quản lý nào
+                </div>
+                }
+            </div>
+            }
+
+            @case ('agents') {
+            <div class="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                @for (a of agents; track a.userCode) {
+                <ng-container [ngTemplateOutlet]="agentCardTpl" [ngTemplateOutletContext]="{ a: a }"></ng-container>
+                }
+
+                @if (agents.length === 0) {
+                <div class="col-span-full py-6 text-center text-sm text-gray-500">
+                    Không có môi giới nào
+                </div>
+                }
+            </div>
+            }
+            }
+            }
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="px-4 pt-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+            <div class="flex items-center gap-2">
+                <button type="button" (click)="goMembersPrev()"
+                    [disabled]="membersLoading || membersReloading || membersPage <= 1"
+                    class="h-10 rounded-lg border border-gray-300 bg-white pl-2 pr-3 text-sm font-semibold text-gray-700 disabled:opacity-50 hover:bg-gray-50">
+                    <i class="fa-solid fa-angle-left"></i>
+                    Trước
+                </button>
+
+                <div class="min-w-24 text-center text-sm text-gray-700">
+                    Trang {{ membersPage }} / {{ membersTotalPages }}
+                </div>
+
+                <button type="button" (click)="goMembersNext()"
+                    [disabled]="membersLoading || membersReloading || membersPage >= membersTotalPages"
+                    class="h-10 rounded-lg border border-gray-300 bg-white pl-3 pr-2 text-sm font-semibold text-gray-700 disabled:opacity-50 hover:bg-gray-50">
+                    Sau
+                    <i class="fa-solid fa-angle-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MANAGER CARD TEMPLATE ===== -->
+    <ng-template #managerCardTpl let-m="m">
+        <div class="w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="flex items-start justify-between gap-3 px-4 pt-4">
+                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    QUẢN LÝ
+                </span>
+
+                <div class="relative flex shrink-0 items-center gap-2" clickOutside
+                    (clickOutside)="closeMemberMenu()">
+                    <button type="button"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+                        title="Nhắn tin" (click)="openMemberChat(m.userCode)">
+                        <i class="fa-regular fa-message"></i>
+                    </button>
+
+                    <button type="button"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+                        title="Thêm" (click)="toggleMemberMenu(m.userCode, 'MANAGER'); $event.stopPropagation()">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+
+                    @if (isMemberMenuOpen(m.userCode, 'MANAGER')) {
+                    <div
+                        class="member-menu-panel absolute right-0 top-11 z-20 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                        <button type="button"
+                            class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            (click)="openUserActivity(m.userCode)">
+                            <i class="fa-solid fa-clock-rotate-left w-4 text-gray-500"></i>
+                            Lịch sử hoạt động
+                        </button>
+
+                        @if (adminOrHost) {
+                        <button type="button"
+                            class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            (click)="openEditManagerPerm(m)">
+                            <i class="fa-solid fa-key w-4 text-gray-500"></i>
+                            Cấp quyền
+                        </button>
+
+                        <button type="button"
+                            class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                            (click)="removeMember(m.userCode, 'MANAGER')"
+                            [disabled]="membersLoading || membersReloading">
+                            <i class="fa-solid fa-trash w-4"></i>
+                            Xóa
+                        </button>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="w-full px-4 py-3">
+                <app-user-card [userCode]="m.userCode" (preview)="openPreview($event)">
+                </app-user-card>
+            </div>
+
+            @if (editingManager?.userCode === m.userCode) {
+            <div class="border-t border-gray-100 px-4 py-3">
+                <div class="my-1 rounded-sm border border-gray-200 bg-gray-50 p-4">
+                    <div class="text-sm font-bold text-gray-900">Cấp quyền</div>
+
+                    <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        @for (key of managerPermKeys; track $index) {
+                        <label
+                            class="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-3 hover:bg-gray-50">
+                            <span class="text-sm font-semibold text-gray-800">{{ permLabel(key) }}</span>
+                            <input type="checkbox" class="h-5 w-5" [checked]="!!editingManager?.permissions?.[key]"
+                                (change)="togglePerm(key, $event)" />
+                        </label>
+                        }
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button type="button"
+                            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                            (click)="saveManagerPerm()" [disabled]="membersLoading || membersReloading">
+                            Lưu quyền
+                        </button>
+
+                        <button type="button"
+                            class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                            (click)="cancelEditManagerPerm()">
+                            Hủy
+                        </button>
+                    </div>
+
+                    @if (editPermErr) {
+                    <div class="mt-3 text-sm text-red-600">
+                        {{ editPermErr }}
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+
+            @if (m.createdAt) {
+            <div class="border-t border-gray-100 px-4 py-3 text-xs text-gray-500">
+                Thêm lúc:
+                <span class="font-semibold text-gray-800">
+                    {{ m.createdAt | date:'dd/MM/yyyy HH:mm':'+0700' }}
+                </span>
+            </div>
+            }
+        </div>
+    </ng-template>
+
+    <!-- ===== AGENT CARD TEMPLATE ===== -->
+    <ng-template #agentCardTpl let-a="a">
+        <div class="w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="flex items-start justify-between gap-3 px-4 pt-4">
+                <span class="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
+                    MÔI GIỚI
+                </span>
+
+                <div class="relative flex shrink-0 items-center gap-2" clickOutside
+                    (clickOutside)="closeMemberMenu()">
+                    <button type="button"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+                        title="Nhắn tin" (click)="openMemberChat(a.userCode)">
+                        <i class="fa-regular fa-message"></i>
+                    </button>
+
+                    <button type="button"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+                        title="Thêm" (click)="toggleMemberMenu(a.userCode, 'AGENT'); $event.stopPropagation()">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+
+                    @if (isMemberMenuOpen(a.userCode, 'AGENT')) {
+                    <div
+                        class="member-menu-panel absolute right-0 top-11 z-20 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                        <button type="button"
+                            class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            (click)="openUserActivity(a.userCode)">
+                            <i class="fa-solid fa-clock-rotate-left w-4 text-gray-500"></i>
+                            Lịch sử hoạt động
+                        </button>
+
+                        @if (a.canBeRemoved) {
+                        <button type="button"
+                            class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                            (click)="removeMember(a.userCode, 'AGENT')" [disabled]="membersLoading || membersReloading">
+                            <i class="fa-solid fa-trash w-4"></i>
+                            Xóa
+                        </button>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="w-full px-4 pb-3 pt-2">
+                <app-user-card [userCode]="a.userCode" (preview)="openPreview($event)">
+                </app-user-card>
+            </div>
+
+            @if (a.createdAt) {
+            <div class="border-t border-gray-100 px-4 py-3 text-xs text-gray-500">
+                Thêm lúc:
+                <span class="font-semibold text-gray-800">
+                    {{ a.createdAt | date:'dd/MM/yyyy HH:mm':'+0700' }}
+                </span>
+            </div>
+            }
+        </div>
+    </ng-template>
+
+    <!-- ===== ADD MANAGER DIALOG ===== -->
+    @if (showAddManager) {
+    <div class="fixed inset-0 z-[80]">
+        <div class="absolute inset-0 bg-black/40"></div>
+
+        <div
+            class="absolute left-1/2 top-1/2 w-[760px] max-w-[94vw] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl bg-white shadow-xl">
+            <div class="flex items-center justify-between gap-3 bg-slate-300/80 px-4 py-3">
+                <div class="pt-1 text-sm font-bold text-gray-900">Thêm quản lý</div>
+
+                <button type="button"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-white hover:text-gray-800"
+                    (click)="closeAddManager()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 pb-10" (click)="$event.stopPropagation()">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <div class="min-w-0 flex-1">
+                        <div class="mb-1 text-xs font-semibold text-gray-600">Mã người dùng</div>
+                        <div class="relative w-full">
+                            <input
+                                class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-10 text-sm shadow-sm outline-none hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                                [(ngModel)]="addManagerCode" placeholder="Ví dụ: 12345" (input)="clearManagerCheck()"
+                                (keydown.enter)="checkManager()" />
+
+                            @if (addManagerCode.trim()) {
+                            <button type="button"
+                                class="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                                (mousedown)="$event.preventDefault()" (click)="addManagerCode=''; clearManagerCheck()"
+                                title="Xóa">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                            }
+                        </div>
+                    </div>
+
+                    <button type="button"
+                        class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60"
+                        (click)="checkManager()"
+                        [disabled]="membersLoading || membersReloading || checkingManager || !addManagerCode.trim()">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Kiểm tra
+                    </button>
+                </div>
+
+                @if (managerCheckErr) {
+                <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    {{ managerCheckErr }}
+                </div>
+                }
+
+                @if (managerCandidateCode) {
+                <div class="mt-4 rounded-2xl border border-gray-200 bg-gray-50/60 p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="text-sm font-semibold text-gray-800">XÁC NHẬN</div>
+
+                        <span class="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                            QUẢN LÝ
+                        </span>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+                        <div class="min-w-0 rounded-2xl bg-gray-50/60 p-3">
+                            <app-user-card [userCode]="managerCandidateCode" (preview)="openPreview($event)">
+                            </app-user-card>
+                        </div>
+
+                        <div class="flex lg:justify-end">
+                            <button type="button"
+                                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+                                (click)="addManager()"
+                                [disabled]="membersLoading || membersReloading || !managerCandidateCode">
+                                <i class="fa-solid fa-plus"></i>
+                                Thêm quản lý
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- ===== ADD AGENT DIALOG ===== -->
+    @if (showAddAgent) {
+    <div class="fixed inset-0 z-[80]">
+        <div class="absolute inset-0 bg-black/40"></div>
+
+        <div
+            class="absolute left-1/2 top-1/2 w-[760px] max-w-[94vw] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl bg-white shadow-xl">
+            <div class="flex items-center justify-between gap-3 bg-slate-300/80 px-4 py-3">
+                <div class="pt-1 text-sm font-bold text-gray-900">Thêm môi giới</div>
+
+                <button type="button"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-white hover:text-gray-800"
+                    (click)="closeAddAgent()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 pb-10" (click)="$event.stopPropagation()">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <div class="min-w-0 flex-1">
+                        <div class="mb-1 text-xs font-semibold text-gray-600">Mã người dùng</div>
+                        <div class="relative w-full">
+                            <input
+                                class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-10 text-sm shadow-sm outline-none hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                                [(ngModel)]="addAgentCode" (keydown.enter)="checkAgent()" placeholder="Ví dụ: 12345"
+                                (input)="clearAgentCheck()" />
+
+                            @if (addAgentCode.trim()) {
+                            <button type="button"
+                                class="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                                (mousedown)="$event.preventDefault()" (click)="addAgentCode=''; clearAgentCheck()"
+                                title="Xóa">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                            }
+                        </div>
+                    </div>
+
+                    <button type="button"
+                        class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60"
+                        (click)="checkAgent()"
+                        [disabled]="membersLoading || membersReloading || checkingAgent || !addAgentCode.trim()">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Kiểm tra
+                    </button>
+                </div>
+
+                @if (agentCheckErr) {
+                <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    {{ agentCheckErr }}
+                </div>
+                }
+
+                @if (agentCandidateCode) {
+                <div class="mt-4 rounded-2xl border border-gray-200 bg-gray-50/60 p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="text-sm font-semibold text-gray-800">XÁC NHẬN</div>
+
+                        <span
+                            class="shrink-0 rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
+                            MÔI GIỚI
+                        </span>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+                        <div class="min-w-0 rounded-2xl bg-gray-50/60 p-3">
+                            <app-user-card [userCode]="agentCandidateCode" (preview)="openPreview($event)">
+                            </app-user-card>
+                        </div>
+
+                        <div class="flex lg:justify-end">
+                            <button type="button"
+                                class="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-purple-700 disabled:opacity-60"
+                                (click)="addAgent()"
+                                [disabled]="membersLoading || membersReloading || !agentCandidateCode">
+                                <i class="fa-solid fa-plus"></i>
+                                Thêm môi giới
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+</div>

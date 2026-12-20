@@ -1,0 +1,38 @@
+{
+  "name": "chat",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "admin_system",
+    "chatbox"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start:production": "NODE_ENV=production npm start -w backend",
+    "db:migrate:production": "NODE_ENV=production node backend/dist/db/migrate.js",
+    "dev": "node backend/scripts/dev-all.mjs",
+    "dev:backend": "npm run dev -w backend",
+    "dev:admin": "npm start -w admin_system",
+    "dev:chatbox": "npm start -w chatbox",
+    "build": "npm run build --workspaces",
+    "test": "npm test -w backend",
+    "rules:import": "npm run rules:import -w backend",
+    "rules:check": "npm run rules:check -w backend",
+    "pms:callback:setup": "node backend/scripts/setup-payment-callback.cjs",
+    "test:markdown": "node --import tsx --test ui/chat-markdown.test.ts",
+    "test:markdown:e2e": "npm run build -w chatbox && npm run build -w admin_system && node backend/tests/markdown.e2e.mjs",
+    "db:setup": "npm run db:setup -w backend",
+    "db:migrate": "npm run db:migrate -w backend",
+    "db:seed": "npm run db:seed -w backend",
+    "test:e2e": "node backend/tests/accounts.e2e.mjs",
+    "test:e2e:accounts": "node backend/tests/accounts.e2e.mjs --accounts-only",
+    "test:inbox-navigation": "npm run build -w admin_system && node backend/tests/inbox-navigation.e2e.mjs",
+    "test:sidebar": "npm run build -w admin_system && node backend/tests/sidebar.e2e.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0"
+  }
+}

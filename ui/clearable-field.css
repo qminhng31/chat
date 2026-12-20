@@ -1,0 +1,10 @@
+app-clearable-field > input,
+app-clearable-field > textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+app-clearable-field[trailing-action] > input {
+  padding-right: 44px !important;
+}

@@ -1,0 +1,65 @@
+@if (vm$ | async; as vm) {
+<div class="w-full">
+    <div class="flex items-start gap-3">
+
+        <!-- AVATAR -->
+        <div class="shrink-0">
+            @if (vm.data) {
+            <img [src]="vm.data.avatarUrl" class="h-18 w-18 rounded-full object-cover shadow"
+                (click)="outputPreview(vm.data.avatarUrl)" />
+            }
+
+            @if (!vm.data && vm.loading) {
+            <div class="h-18 w-18 rounded-full bg-gray-200 animate-pulse"></div>
+            }
+        </div>
+
+        <!-- INFO -->
+        <div class="min-w-0 flex-1">
+
+            <!-- NAME -->
+            <div class="font-semibold text-gray-900 line-clamp-2 break-words" [title]="vm.data?.fullName || ''">
+                {{ vm.data?.fullName }}
+            </div>
+
+            <!-- CODE -->
+            @if (vm.data?.code) {
+            <div class="mt-0.5">
+                <span class="inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-[13px] text-gray-500">
+                    Mã người dùng: {{ vm.data?.code }}
+                </span>
+            </div>
+            }
+
+            <!-- EMAIL -->
+            @if (vm.data?.email) {
+            <div class="mt-1.5 text-sm text-gray-600 break-all" [title]="vm.data?.email || ''">
+                <span class="font-medium">Email:</span> {{ vm.data?.email }}
+            </div>
+            }
+
+            <!-- PHONE -->
+            @if (vm.data?.phone) {
+            <div class="mt-1 text-sm text-gray-600 truncate" [title]="vm.data?.phone || ''">
+                <span class="font-medium">SĐT:</span> {{ vm.data?.phone }}
+            </div>
+            }
+
+            <!-- ERROR -->
+            @if (vm.err) {
+            <div class="mt-2 text-sm text-red-600">
+                {{ vm.err }}
+            </div>
+            }
+
+            <!-- LOADING -->
+            @if (vm.loading) {
+            <div class="mt-2 text-sm text-gray-500">
+                Đang tải…
+            </div>
+            }
+
+        </div>
+    </div>
+</div>
+}

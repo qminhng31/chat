@@ -1,0 +1,59 @@
+@if (user; as u) {
+<div #menuWrap class="relative">
+    <button type="button" (click)="toggleMenu()"
+        class="flex max-w-100 items-center gap-2 rounded-lg bg-slate-100 px-2 py-1 hover:bg-slate-50">
+        <span class="inline-flex items-center justify-center rounded-full">
+            @if (u.avatarUrl) {
+            <img [src]="u.avatarUrl" class="h-8 w-8 min-h-8 min-w-8 rounded-full ounded-full object-cover shadow" />
+            } @else {
+            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 ring-1 ring-slate-400">
+                <i class="fa-regular fa-user text-slate-700"></i>
+            </span>
+            }
+        </span>
+
+        <span class="min-w-0 text-left leading-tight">
+            <div class="truncate text-sm font-semibold text-slate-900">{{ u.fullName }}</div>
+            <div class="text-xs text-slate-600">Mã người dùng: {{ u.code }}</div>
+        </span>
+
+        <i class="fa-solid fa-angle-down text-xs text-slate-600 transition"
+            [ngClass]="menuOpen ? 'rotate-180' : ''"></i>
+    </button>
+
+    @if (menuOpen) {
+    <div
+        class="absolute right-0 top-[calc(100%+8px)] z-50 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <button type="button" (click)="avatarDialogClick()"
+            class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50">
+            <i class="fa-regular fa-image w-4 text-slate-500"></i>
+            <span>Ảnh đại diện</span>
+        </button>
+
+        <button type="button" (click)="editProfileClick()"
+            class="flex w-full items-center gap-3 border-t border-slate-100 px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50">
+            <i class="fa-regular fa-user w-4 text-slate-500"></i>
+            <span>Thông tin cá nhân</span>
+        </button>
+
+        <button type="button" (click)="loginDevicesClick()"
+            class="flex w-full items-center gap-3 border-t border-slate-100 px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50">
+            <i class="fa-solid fa-desktop w-4 text-slate-500"></i>
+            <span>Thiết bị đăng nhập</span>
+        </button>
+
+        <button type="button" (click)="changePasswordClick()"
+            class="flex w-full items-center gap-3 border-t border-slate-100 px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50">
+            <i class="fa-solid fa-key w-4 text-slate-500"></i>
+            <span>Đổi mật khẩu</span>
+        </button>
+
+        <button type="button" (click)="logoutClick()"
+            class="flex w-full items-center gap-3 border-t border-slate-100 px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50">
+            <i class="fa-solid fa-right-from-bracket w-4"></i>
+            <span>Đăng xuất</span>
+        </button>
+    </div>
+    }
+</div>
+}

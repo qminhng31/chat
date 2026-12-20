@@ -1,0 +1,1815 @@
+{
+  "version": 2,
+  "property_id": "pond-villa",
+  "source": {
+    "file": "product_docs/rules.xlsx",
+    "sha256": "4aff4aa4072f5aba7a9467664e3607eb40163d22731c58e1eadeea6d0478e609"
+  },
+  "rules": [
+    {
+      "id": "QĐ-1",
+      "name": "Phân loại tình huống",
+      "instruction": "TH là tình huống chăm sóc khách hàng; PS là tình huống phát sinh; TT là tình huống tiếp nhận hoặc theo dõi sự kiện hệ thống. QĐ áp dụng chung cho tất cả các nhóm."
+    },
+    {
+      "id": "QĐ-2",
+      "name": "Chọn đúng tình huống và bước",
+      "instruction": "Đọc yêu cầu mới, lịch sử và dữ kiện đã lưu để chọn tình huống phù hợp. Nếu chưa có tình huống đang xử lý, bắt đầu ở bước phù hợp với dữ kiện thực tế; kế thừa bước đã làm và chỉ hỏi phần thiếu. Khi còn tình huống đang xử lý, tiếp tục đúng bước chờ nếu ý định của khách không đổi."
+    },
+    {
+      "id": "QĐ-3",
+      "name": "Chuyển sang phát sinh",
+      "instruction": "Khi chuyển vào PS, kết thúc TH hiện tại và xử lý PS; giữ dữ kiện, lịch sử thao tác, hold, booking và giao dịch đã biết. Kết thúc TH không tự hủy tài nguyên trên PMS. Khi PS kết thúc và khách tiếp tục, chọn lại TH theo QĐ-2; không tự chạy tiếp TH đã kết thúc."
+    },
+    {
+      "id": "QĐ-4",
+      "name": "Thông tin lưu trú và sức chứa",
+      "instruction": "Dùng ngày nhận/trả hoặc các đêm ở đã xác định và tổng số khách; không hỏi lại dữ kiện đã có. Trước báo giá chính thức/giữ chỗ phải đủ kỳ ở và tổng số khách. Nhà nhận tối đa 15 khách, tính toàn bộ người trong đoàn; vượt 15 chuyển PS-2. Riêng yêu cầu sửa booking hiện có mà tăng quá 15 khách được chuyển nhân viên ngay theo TH-7. Chỉ tra lịch có thể thực hiện trước khi biết tổng số khách."
+    },
+    {
+      "id": "QĐ-5",
+      "name": "Nguồn dữ liệu và liên hệ",
+      "instruction": "Dùng kho kiến thức đã duyệt cho thông tin nhà, chính sách, giá tham khảo, dịch vụ, liên hệ và media. Giá tham khảo chỉ được báo khi có dữ liệu được duyệt và phải nêu rõ tính tham khảo. Lịch, giá chính thức, cọc, số dư và trạng thái nghiệp vụ lấy từ PMS. Chú Khanh: 0975945786. Ô trống hoặc chưa biết không được tự điền."
+    },
+    {
+      "id": "QĐ-6",
+      "name": "Đồng ý của khách và cập nhật trực tiếp",
+      "instruction": "Với giữ chỗ và các phương án thay đổi khác, hệ thống xin khách đồng ý rõ ràng một lần cho đúng nội dung; tin kèm thay đổi cần phương án mới. Riêng sửa trực tiếp booking theo TH-7, khi khách đã yêu cầu sửa rõ ràng và đủ dữ kiện thì chatbot gọi API ngay, không lập thêm phương án hoặc hỏi xác nhận riêng. Nếu nội dung chưa rõ thì chỉ hỏi phần cần làm rõ. Thay đổi booking cần duyệt được chuyển nhân viên ngay. Đọc kết quả/lấy lại QR không cần xác nhận riêng; đặt phòng đã đồng ý bao gồm tự chốt khi đủ cọc trong hạn giữ."
+    },
+    {
+      "id": "QĐ-7",
+      "name": "Phân biệt kết quả thao tác",
+      "instruction": "Phân biệt đã hoàn tất, đang xử lý/chờ duyệt, thất bại chắc chắn và chưa rõ kết quả. Chỉ thông báo kết quả đã được xác minh. Khi lỗi kết nối hoặc chưa rõ thao tác đã thành công chưa, backend kiểm tra và dùng lại thao tác đã lưu; không tạo yêu cầu nghiệp vụ mới để thử lại. Không xác minh được thì PS-7."
+    },
+    {
+      "id": "QĐ-8",
+      "name": "Thanh toán và xác nhận đặt phòng",
+      "instruction": "Khách báo đã trả tiền, ảnh giao dịch hoặc trang chuyển hướng không thay thế kết quả thanh toán đã xác minh. Thanh toán thành công chứng minh đã nhận tiền; chỉ thông báo đặt phòng thành công khi booking hiện tại đã xác nhận. Tiền muộn, hold hết hiệu lực, lệch dữ kiện hoặc khoản tiền chưa rõ cần nhân viên xử lý. Thanh toán số dư không tạo booking mới."
+    },
+    {
+      "id": "QĐ-9",
+      "name": "Thời hạn thực tế",
+      "instruction": "Thông báo hạn giữ chỗ đúng dữ liệu hệ thống trả về, không mặc định 10 phút. QR mock gắn với payment của hold; không quét QR cũ sau khi hold hết hạn, hủy hoặc đổi ngày. Hủy không tự hoàn tiền; tạo QR không chứng minh đã nhận tiền."
+    },
+    {
+      "id": "QĐ-10",
+      "name": "Thông báo lịch trống",
+      "instruction": "Tính lịch theo từng đêm, không tính đêm của ngày trả nhà. Chỉ nói cả kỳ kín khi đã xác minh từng đêm đều không trống. Với kỳ có cả đêm trống và không trống, liệt kê nhóm ít hơn; nếu bằng nhau liệt kê các đêm không trống. Chỉ nói không còn trống, không nêu trạng thái nội bộ hoặc nguyên nhân như đang giữ, bị khóa hay đã đặt. Lỗi tra cứu/thiếu giá không chứng minh hết lịch."
+    },
+    {
+      "id": "QĐ-11",
+      "name": "Ghi chú và chuyển nhân viên",
+      "instruction": "Khi cần tiếp quản, hệ thống lưu ghi chú nội bộ gồm lý do, dữ kiện khách đã cung cấp, phần đã làm, kết quả và việc nhân viên cần xử lý; sau đó chuyển hội thoại sang chờ nhân viên. Chỉ báo đã chuyển khi hệ thống ghi nhận thành công. Không hứa thời gian phản hồi hoặc công việc quản gia chưa được tiếp nhận. Bot dừng thao tác chủ động khi hội thoại đã do nhân viên tiếp quản."
+    },
+    {
+      "id": "QĐ-12",
+      "name": "Sự kiện hệ thống độc lập",
+      "instruction": "TT được backend xử lý kể cả khi khách không gửi tin mới. Xác minh đúng giao dịch/booking và trạng thái hiện tại, lưu chống xử lý và thông báo trùng. TT không tự xóa tiến độ hội thoại hoặc tạo lại nghiệp vụ đã hoàn tất. Khi hội thoại đã được nhân viên tiếp quản, ghi nhận kết quả và bàn giao nội bộ thay vì để bot tự tiếp quản hoặc thao tác tiếp."
+    },
+    {
+      "id": "QĐ-13",
+      "name": "Khách đổi chủ đề hoặc cung cấp nhiều ý",
+      "instruction": "Ưu tiên yêu cầu mới rõ ràng và trạng thái hiện tại; hỏi lại nếu ý định mâu thuẫn. Có thể tạm dừng TH để giải đáp câu hỏi phụ, giữ tiến độ và chỉ tiếp tục khi còn phù hợp. Nếu khách đổi phương án, cập nhật dữ kiện trước khi xin đồng ý. Trường hợp đã chuyển PS tuân theo QĐ-3."
+    },
+    {
+      "id": "QĐ-14",
+      "name": "Thiếu hướng dẫn, dữ liệu hoặc công cụ",
+      "instruction": "Nếu chưa có tình huống phù hợp, chưa có khả năng thực hiện hoặc chưa đủ dữ liệu để kết luận, nêu đúng phần cần hỗ trợ, ghi nhận yêu cầu và chuyển nhân viên. Thiếu kiến thức dùng PS-6; lỗi công cụ hoặc kết quả chưa rõ dùng PS-7. Yêu cầu trong sheet Triển khai là công việc cần làm, không tự cấp quyền cho chatbot khi công cụ chưa có."
+    },
+    {
+      "id": "QĐ-15",
+      "name": "Cách hiển thị và số tiền",
+      "instruction": "Dùng các đêm lưu trú hoặc ngày nhận/trả để mô tả lịch; hiển thị ngày dd/mm/yyyy, thời điểm theo giờ Việt Nam. Không hiển thị tên API, mã lỗi hay ID tài nguyên nội bộ cho khách; gửi ảnh QR thanh toán hợp lệ bằng tệp đính kèm do backend tạo, không chép mã nội bộ vào lời nhắn. Dùng số tiền và số dư đã xác minh; tiền chưa biết không coi là 0, không cộng phí đã nằm trong giá hoặc tự đặt mức cọc."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "TH-1",
+      "name": "Khách chào hỏi hoặc tin tự động của Facebook",
+      "when": "Khách chào hỏi hoặc tin tự động của Facebook",
+      "priority": 101,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-1:1",
+          "instruction": "Chào ngắn; kế thừa ngữ cảnh nếu khách đã cung cấp thông tin.",
+          "required_details": []
+        },
+        {
+          "id": "TH-1:2",
+          "instruction": "Giới thiệu ngắn hình thức cho thuê, sức chứa và cấu hình phòng ngủ từ kho kiến thức khi phù hợp.",
+          "required_details": []
+        },
+        {
+          "id": "TH-1:3",
+          "instruction": "Hỏi kỳ ở dự tính còn thiếu để kiểm tra lịch; khi khách cung cấp hoặc nêu nhu cầu cụ thể, chọn TH tương ứng theo QĐ-2.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "identity",
+        "capacity",
+        "bedrooms"
+      ],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 2,
+        "id": "TH-1"
+      }
+    },
+    {
+      "id": "TH-2",
+      "name": "Khách hỏi kỳ ở cụ thể còn trống không",
+      "when": "Khách hỏi kỳ ở cụ thể còn trống không",
+      "priority": 102,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-2:1",
+          "instruction": "Xác định ngày nhận/trả hoặc các đêm cần kiểm tra; chỉ hỏi phần thiếu.",
+          "required_details": []
+        },
+        {
+          "id": "TH-2:2",
+          "instruction": "Kiểm tra lịch trên PMS. Có đêm không trống thì PS-1; chưa lấy được kết quả thì PS-7.",
+          "required_details": []
+        },
+        {
+          "id": "TH-2:3",
+          "instruction": "Nếu cả kỳ còn trống, thông báo kết quả; lấy tổng số khách còn thiếu để báo giá. Vượt 15 khách thì PS-2.",
+          "required_details": []
+        },
+        {
+          "id": "TH-2:4",
+          "instruction": "Lấy và báo tổng tiền lưu trú, tiền cọc chính thức; nói rõ đây là báo giá, chưa giữ chỗ. Nếu khách muốn đặt thì TH-4.",
+          "required_details": [
+            "check_in",
+            "check_out",
+            "guest_count"
+          ]
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_availability",
+        "pms_rates",
+        "pms_quote",
+        "pms_search_availability"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 3,
+        "id": "TH-2"
+      }
+    },
+    {
+      "id": "TH-3",
+      "name": "Khách hỏi giá",
+      "when": "Khách hỏi giá",
+      "priority": 103,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-3:1",
+          "instruction": "Nếu chưa có kỳ ở, có thể báo giá tham khảo từ nguồn đã duyệt và nêu rõ tính tham khảo; chưa có giá tham khảo thì hỏi kỳ ở để báo giá chính xác.",
+          "required_details": []
+        },
+        {
+          "id": "TH-3:2",
+          "instruction": "Xác định kỳ ở và tổng số khách còn thiếu. Vượt 15 khách thì PS-2.",
+          "required_details": []
+        },
+        {
+          "id": "TH-3:3",
+          "instruction": "Kiểm tra lịch và lấy báo giá PMS. Có đêm không trống thì PS-1; lỗi hoặc thiếu dữ liệu thì PS-7.",
+          "required_details": [
+            "check_in",
+            "check_out",
+            "guest_count"
+          ]
+        },
+        {
+          "id": "TH-3:4",
+          "instruction": "Nếu cả kỳ còn trống, báo tổng tiền lưu trú, tiền cọc và phạm vi các khoản đã gồm theo dữ liệu được duyệt. Khách muốn đặt thì TH-4.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "calendar-price"
+      ],
+      "allowed_pms_tools": [
+        "pms_availability",
+        "pms_rates",
+        "pms_quote",
+        "pms_search_availability"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 4,
+        "id": "TH-3"
+      }
+    },
+    {
+      "id": "TH-4",
+      "name": "Khách muốn chốt đặt phòng",
+      "when": "Khách muốn chốt đặt phòng",
+      "priority": 104,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-4:1",
+          "instruction": "Xác định kỳ ở và tổng số khách; hỏi phần thiếu. Vượt 15 khách thì PS-2.",
+          "required_details": []
+        },
+        {
+          "id": "TH-4:2",
+          "instruction": "Kiểm tra lịch và lấy báo giá PMS cho đúng phương án. Có đêm không trống thì PS-1; chưa lấy được kết quả thì PS-7.",
+          "required_details": []
+        },
+        {
+          "id": "TH-4:3",
+          "instruction": "Thông báo giá và cọc; thu thập tên, số điện thoại người đặt còn thiếu.",
+          "required_details": []
+        },
+        {
+          "id": "TH-4:4",
+          "instruction": "Hệ thống lập phương án cuối cùng gồm kỳ ở, số khách, người đặt, tổng tiền và cọc để khách đồng ý một lần theo QĐ-6.",
+          "required_details": [
+            "check_in",
+            "check_out",
+            "guest_count",
+            "booker_name",
+            "booker_phone"
+          ]
+        },
+        {
+          "id": "TH-4:5",
+          "instruction": "Sau khi khách đồng ý đúng phương án, yêu cầu giữ chỗ. Nếu lịch vừa thay đổi thì PS-3; giá thay đổi thì lập phương án mới; lỗi khác hoặc chưa rõ kết quả thì PS-7.",
+          "required_details": [
+            "check_in",
+            "check_out",
+            "guest_count",
+            "booker_name",
+            "booker_phone"
+          ]
+        },
+        {
+          "id": "TH-4:6",
+          "instruction": "Khi đã giữ thành công, báo đúng kỳ ở và hạn giữ. Gửi ảnh QR mock được trả kèm hold và số tiền cần trả; không gửi đường dẫn thay ảnh và không tạo hold khác.",
+          "required_details": []
+        },
+        {
+          "id": "TH-4:7",
+          "instruction": "Hệ thống tự theo dõi thanh toán và chốt booking khi đủ cọc, hold còn hiệu lực; thông báo theo TT-1. Không yêu cầu khách nhắn lại hoặc gửi ảnh để chốt.",
+          "required_details": []
+        },
+        {
+          "id": "TH-4:8",
+          "instruction": "Nếu PMS xác nhận cọc bằng 0, tạo booking theo phương án đã duyệt. Booking UNPAID vẫn giữ lịch; báo đã ghi nhận đặt phòng không yêu cầu cọc, không báo đã nhận tiền.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "payment"
+      ],
+      "allowed_pms_tools": [
+        "pms_availability",
+        "pms_rates",
+        "pms_quote",
+        "pms_search_availability",
+        "pms_get_hold",
+        "pms_get_payment",
+        "pms_create_hold",
+        "pms_confirm_reservation",
+        "pms_create_payment"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 5,
+        "id": "TH-4"
+      }
+    },
+    {
+      "id": "TH-5",
+      "name": "Khách báo đã thanh toán hoặc gửi ảnh giao dịch",
+      "when": "Khách báo đã thanh toán hoặc gửi ảnh giao dịch",
+      "priority": 105,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-5:1",
+          "instruction": "Đọc trạng thái thanh toán, hold/booking và số tiền đã nhận từ hệ thống; ảnh hoặc lời khách chỉ là thông tin hỗ trợ.",
+          "required_details": []
+        },
+        {
+          "id": "TH-5:2",
+          "instruction": "Nếu đã nhận tiền và booking hiện tại đã xác nhận, thông báo tiền nhận và thông tin booking theo TT-1; tránh gửi trùng thông báo tự động.",
+          "required_details": []
+        },
+        {
+          "id": "TH-5:3",
+          "instruction": "Nếu đã nhận tiền nhưng booking chưa xác nhận, báo đã nhận tiền và đang kiểm tra/chốt lịch; chưa khẳng định đặt thành công. Backend tiếp tục xử lý nếu đủ điều kiện.",
+          "required_details": []
+        },
+        {
+          "id": "TH-5:4",
+          "instruction": "Nếu giao dịch chưa thành công, báo chưa ghi nhận thanh toán thành công và hệ thống đang theo dõi. Link lỗi/hết hạn thì TH-15.",
+          "required_details": []
+        },
+        {
+          "id": "TH-5:5",
+          "instruction": "Nếu tiền muộn, hold hết hiệu lực, dữ kiện không khớp hoặc không xác minh được thì PS-7 để nhân viên xử lý.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "payment"
+      ],
+      "allowed_pms_tools": [
+        "pms_get_hold",
+        "pms_get_payment",
+        "pms_lookup_reservation",
+        "pms_get_reservation"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 6,
+        "id": "TH-5"
+      }
+    },
+    {
+      "id": "TH-6",
+      "name": "Khách muốn sửa thông tin giữ chỗ trước khi đặt phòng được xác nhận",
+      "when": "Khách muốn sửa thông tin giữ chỗ trước khi đặt phòng được xác nhận",
+      "priority": 106,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-6:1",
+          "instruction": "Đọc lại hold và thanh toán; xác định nội dung muốn sửa. Nếu booking đã xác nhận thì TH-7; tiền đã nhận nhưng lịch chưa chốt hoặc trạng thái chưa rõ thì PS-7.",
+          "required_details": []
+        },
+        {
+          "id": "TH-6:2",
+          "instruction": "Nếu số khách mới vượt 15 thì PS-2. Nếu đổi kỳ ở, kiểm tra lịch và báo giá mới trước; không còn trống thì PS-1.",
+          "required_details": []
+        },
+        {
+          "id": "TH-6:3",
+          "instruction": "Lập phương án thay đổi và xin khách đồng ý một lần. Phân biệt sửa thông tin khách/ghi chú với thay đổi ngày hoặc giá.",
+          "required_details": []
+        },
+        {
+          "id": "TH-6:4",
+          "instruction": "Ưu tiên cập nhật hold hiện có khi PMS cho phép. Đổi ngày trên hold chưa nhận tiền sẽ đóng payment cũ và nhận QR mới; không tiếp tục gửi QR cũ. Nếu PMS từ chối cập nhật thì PS-4.",
+          "required_details": []
+        },
+        {
+          "id": "TH-6:5",
+          "instruction": "Chỉ hủy và tạo lại khi không có khoản tiền cần xử lý và PMS yêu cầu tạo mới. Chưa đủ điều kiện hoặc cập nhật/hủy không được thì PS-4; kết quả chưa rõ thì PS-7.",
+          "required_details": []
+        },
+        {
+          "id": "TH-6:6",
+          "instruction": "Khi tạo/cập nhật giữ chỗ không thành công vì lịch thay đổi thì PS-3. Khi hoàn tất, gửi lại thông tin, hạn thực tế và QR đang có hiệu lực; hệ thống tiếp tục theo dõi thanh toán.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_availability",
+        "pms_rates",
+        "pms_quote",
+        "pms_search_availability",
+        "pms_get_hold",
+        "pms_get_payment",
+        "pms_lookup_reservation",
+        "pms_get_reservation",
+        "pms_update_hold",
+        "pms_cancel_hold"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 7,
+        "id": "TH-6"
+      }
+    },
+    {
+      "id": "TH-7",
+      "name": "Khách muốn sửa thông tin booking đã tồn tại",
+      "when": "Khách muốn sửa thông tin booking đã tồn tại",
+      "priority": 107,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-7:1",
+          "instruction": "Xác định nội dung khách muốn sửa từ yêu cầu và ngữ cảnh. Nếu có nội dung cần duyệt như đổi ngày, đổi người đặt, nhận sớm/trả muộn hoặc ngoại lệ vượt sức chứa, ghi nhận yêu cầu và chuyển nhân viên ngay theo QĐ-11; chatbot không tự gửi yêu cầu chờ duyệt.",
+          "required_details": []
+        },
+        {
+          "id": "TH-7:2",
+          "instruction": "Nếu một yêu cầu gồm cả phần sửa trực tiếp và phần cần duyệt, chuyển toàn bộ cho nhân viên; chưa tự sửa từng phần trước khi bàn giao. Nhánh cần duyệt chưa phải tra lịch/báo giá hoặc hỏi đủ thông tin booking rồi mới chuyển.",
+          "required_details": []
+        },
+        {
+          "id": "TH-7:3",
+          "instruction": "Với yêu cầu chỉ gồm số khách không quá 15, ghi chú hoặc giờ đến dự kiến, xác định đúng booking và giá trị mới. Dùng dữ kiện đã có; chỉ hỏi thêm tên, số điện thoại, kỳ ở hoặc nội dung sửa khi cần. Giờ đến dự kiến không phải phê duyệt nhận sớm.",
+          "required_details": []
+        },
+        {
+          "id": "TH-7:4",
+          "instruction": "Khi yêu cầu đã rõ và đủ dữ kiện, chatbot tự gọi API cập nhật trực tiếp, gộp các trường được phép trong cùng yêu cầu. Không xin xác nhận riêng, không tạo yêu cầu chờ duyệt; giữ nguyên giá và kỳ ở của booking.",
+          "required_details": []
+        },
+        {
+          "id": "TH-7:5",
+          "instruction": "Khi cập nhật thành công, đọc lại booking và thông báo cụ thể những thông tin đã sửa cho khách. Nếu API bất ngờ trả trạng thái cần duyệt, ghi nhận kết quả thực tế và chuyển nhân viên ngay; chưa báo đã cập nhật và không tiếp tục tự theo dõi.",
+          "required_details": []
+        },
+        {
+          "id": "TH-7:6",
+          "instruction": "Nếu cập nhật thất bại chắc chắn thì PS-5. Nếu lỗi kết nối hoặc chưa rõ thao tác đã thành công chưa thì PS-7 để đối chiếu, không tạo thao tác mới để thử lại.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_lookup_reservation",
+        "pms_get_reservation",
+        "pms_update_reservation"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 8,
+        "id": "TH-7"
+      }
+    },
+    {
+      "id": "TH-8",
+      "name": "Khách hỏi thông tin nhà, phòng ngủ hoặc tiện ích",
+      "when": "Khách hỏi thông tin nhà, phòng ngủ hoặc tiện ích",
+      "priority": 108,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-8:1",
+          "instruction": "Tra cứu nội dung tương ứng trong kho kiến thức đã duyệt và trả lời đúng câu hỏi.",
+          "required_details": []
+        },
+        {
+          "id": "TH-8:2",
+          "instruction": "Nếu câu hỏi thuộc chính sách/quy định thì TH-9; lịch/giá hoặc booking thì chọn TH nghiệp vụ tương ứng.",
+          "required_details": []
+        },
+        {
+          "id": "TH-8:3",
+          "instruction": "Không tìm được thông tin phù hợp thì PS-6.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 9,
+        "id": "TH-8"
+      }
+    },
+    {
+      "id": "TH-9",
+      "name": "Khách hỏi chính sách hoặc quy định",
+      "when": "Khách hỏi chính sách hoặc quy định",
+      "priority": 109,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-9:1",
+          "instruction": "Tra cứu đúng chính sách/quy định trong kho kiến thức đã duyệt.",
+          "required_details": []
+        },
+        {
+          "id": "TH-9:2",
+          "instruction": "Trả lời theo nội dung hiện hành; ngoại lệ cần nhân viên xem xét, không tự phê duyệt.",
+          "required_details": []
+        },
+        {
+          "id": "TH-9:3",
+          "instruction": "Không tìm được thông tin phù hợp thì PS-6.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "house-rules",
+        "cancellation",
+        "checkin-out"
+      ],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 10,
+        "id": "TH-9"
+      }
+    },
+    {
+      "id": "TH-10",
+      "name": "Khách hỏi lịch trống trong một khoảng thời gian, chưa chốt kỳ ở",
+      "when": "Khách hỏi lịch trống trong một khoảng thời gian, chưa chốt kỳ ở",
+      "priority": 110,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-10:1",
+          "instruction": "Xác định khoảng thời gian cần xem. Nếu cần gợi ý một kỳ ở liên tiếp, hỏi số đêm còn thiếu; nếu khách chỉ cần xem từng đêm trống thì chưa cần hỏi số đêm.",
+          "required_details": []
+        },
+        {
+          "id": "TH-10:2",
+          "instruction": "Kiểm tra toàn bộ phạm vi yêu cầu; hệ thống chia lượt tra cứu khi cần và ghép kết quả. Lỗi hoặc dữ liệu chưa đầy đủ thì PS-7, chưa kết luận hết lịch.",
+          "required_details": []
+        },
+        {
+          "id": "TH-10:3",
+          "instruction": "Gợi ý các kỳ phù hợp số đêm, ưu tiên cuối tuần rồi trong tuần theo cấu hình; nếu khách yêu cầu toàn bộ thì cung cấp đủ kết quả đã xác minh.",
+          "required_details": []
+        },
+        {
+          "id": "TH-10:4",
+          "instruction": "Nếu toàn bộ khoảng không có đêm trống thì PS-1. Khách chọn kỳ cụ thể thì TH-2/TH-3 hoặc TH-4 tùy nhu cầu.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_availability",
+        "pms_search_availability",
+        "pms_quote"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 11,
+        "id": "TH-10"
+      }
+    },
+    {
+      "id": "TH-11",
+      "name": "Khách hỏi ảnh hoặc video thực tế của nhà",
+      "when": "Khách hỏi ảnh hoặc video thực tế của nhà",
+      "priority": 11,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-11:1",
+          "instruction": "Gọi tool gửi tất cả ảnh và video thực tế của nhà cho khách.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 12,
+        "id": "TH-11"
+      }
+    },
+    {
+      "id": "TH-12",
+      "name": "Khách hỏi hoặc muốn đặt dịch vụ thêm",
+      "when": "Khách hỏi hoặc muốn đặt dịch vụ thêm",
+      "priority": 112,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-12:1",
+          "instruction": "Tra thông tin dịch vụ đã duyệt; thông báo hiện chưa có gói cố định cho yêu cầu cần chuẩn bị riêng.",
+          "required_details": []
+        },
+        {
+          "id": "TH-12:2",
+          "instruction": "Hướng dẫn khách liên hệ chú Khanh 0975945786 để trao đổi đồ ăn, trang trí, xe đưa đón, nấu ăn hoặc dịch vụ tương ứng.",
+          "required_details": []
+        },
+        {
+          "id": "TH-12:3",
+          "instruction": "Nếu khách muốn nhân viên hỗ trợ tiếp, ghi nhận nhu cầu đã biết và chuyển nhân viên theo QĐ-11. Chưa xác nhận dịch vụ đã được đặt hoặc chuẩn bị.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "food-transport",
+        "events",
+        "contacts"
+      ],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 13,
+        "id": "TH-12"
+      }
+    },
+    {
+      "id": "TH-13",
+      "name": "Khách muốn cách thanh toán khác, cọc ít hơn hoặc giữ chỗ chưa cọc",
+      "when": "Khách muốn cách thanh toán khác, cọc ít hơn hoặc giữ chỗ chưa cọc",
+      "priority": 113,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-13:1",
+          "instruction": "Ghi nhận yêu cầu thanh toán đặc biệt; báo cần nhân viên hỗ trợ.",
+          "required_details": []
+        },
+        {
+          "id": "TH-13:2",
+          "instruction": "Lưu ghi chú \"khách có yêu cầu thanh toán đặc biệt\" kèm nội dung và dữ kiện đã biết, rồi chuyển nhân viên theo QĐ-11.",
+          "required_details": []
+        },
+        {
+          "id": "TH-13:3",
+          "instruction": "Chưa tự đổi mức cọc, gửi tài khoản ngoài luồng, miễn cọc hoặc khẳng định đã giữ chỗ.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "payment"
+      ],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 14,
+        "id": "TH-13"
+      }
+    },
+    {
+      "id": "TH-14",
+      "name": "Khách yêu cầu xuất hóa đơn VAT",
+      "when": "Khách yêu cầu xuất hóa đơn VAT",
+      "priority": 114,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-14:1",
+          "instruction": "Thu thập phần còn thiếu trong tên công ty, mã số thuế và email nhận hóa đơn; gắn với booking phù hợp nếu đã xác định.",
+          "required_details": []
+        },
+        {
+          "id": "TH-14:2",
+          "instruction": "Lưu ghi chú \"khách yêu cầu xuất hóa đơn VAT\" cùng thông tin đã thu thập và chuyển nhân viên hỗ trợ xuất hóa đơn.",
+          "required_details": []
+        },
+        {
+          "id": "TH-14:3",
+          "instruction": "Khi có tích hợp hóa đơn được cấp quyền, hệ thống có thể gửi yêu cầu qua tích hợp đó. Chỉ báo đã xuất khi có kết quả xác nhận; đã gửi yêu cầu chưa đồng nghĩa đã xuất.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "invoice"
+      ],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 15,
+        "id": "TH-14"
+      }
+    },
+    {
+      "id": "TH-15",
+      "name": "Khách không thanh toán được qua QR",
+      "when": "Khách không thanh toán được qua QR",
+      "priority": 115,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-15:1",
+          "instruction": "Ghi nhận lỗi khách mô tả và đọc trạng thái payment/hold hiện có; nếu đã nhận tiền thì TH-5.",
+          "required_details": []
+        },
+        {
+          "id": "TH-15:2",
+          "instruction": "Báo cần nhân viên kiểm tra; lưu ghi chú \"khách gặp lỗi QR thanh toán\" kèm tình trạng, kỳ ở và bước đã làm.",
+          "required_details": []
+        },
+        {
+          "id": "TH-15:3",
+          "instruction": "Chuyển nhân viên theo QĐ-11. Không tự tạo hold khác hoặc nhiều payment để xử lý lỗi QR khi payment cũ chưa được xác minh.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "payment"
+      ],
+      "allowed_pms_tools": [
+        "pms_get_hold",
+        "pms_get_payment"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 16,
+        "id": "TH-15"
+      }
+    },
+    {
+      "id": "TH-16",
+      "name": "Khách không đặt nữa khi đang giữ chỗ và chưa trả cọc",
+      "when": "Khách không đặt nữa khi đang giữ chỗ và chưa trả cọc",
+      "priority": 116,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-16:1",
+          "instruction": "Đọc trạng thái hold và thanh toán. Booking đã xác nhận thì TH-17; đã nhận tiền hoặc trạng thái chưa rõ thì PS-7.",
+          "required_details": []
+        },
+        {
+          "id": "TH-16:2",
+          "instruction": "Nếu hold đã hết hạn/hủy và không có khoản tiền cần xử lý, xác nhận không còn giữ chỗ; không gửi hủy lần nữa.",
+          "required_details": []
+        },
+        {
+          "id": "TH-16:3",
+          "instruction": "Nếu hold còn hợp lệ và PMS cho phép hủy, lập phương án bỏ giữ theo QĐ-6 rồi hủy sau khi khách đồng ý.",
+          "required_details": []
+        },
+        {
+          "id": "TH-16:4",
+          "instruction": "Khi đã xác minh bỏ giữ thành công, cảm ơn và hẹn hỗ trợ lần sau; payment và QR cũ đã đóng, không hướng dẫn thanh toán tiếp.",
+          "required_details": []
+        },
+        {
+          "id": "TH-16:5",
+          "instruction": "Không hủy được thì PS-4; kết quả chưa rõ thì PS-7. Chưa báo đã hủy chỉ vì đã gửi yêu cầu.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_get_hold",
+        "pms_get_payment",
+        "pms_cancel_hold"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 17,
+        "id": "TH-16"
+      }
+    },
+    {
+      "id": "TH-17",
+      "name": "Khách muốn hủy booking đã cọc",
+      "when": "Khách muốn hủy booking đã cọc",
+      "priority": 117,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-17:1",
+          "instruction": "Ghi nhận booking và yêu cầu hủy từ dữ kiện đã có; báo cần nhân viên hỗ trợ.",
+          "required_details": []
+        },
+        {
+          "id": "TH-17:2",
+          "instruction": "Lưu ghi chú \"khách muốn hủy booking\" cùng thông tin và lý do khách đã cung cấp; chuyển nhân viên theo QĐ-11.",
+          "required_details": []
+        },
+        {
+          "id": "TH-17:3",
+          "instruction": "Chưa khẳng định đã hủy hoặc đã hoàn tiền. Hủy booking và hoàn tiền là hai nghiệp vụ riêng.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "cancellation"
+      ],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 18,
+        "id": "TH-17"
+      }
+    },
+    {
+      "id": "TH-18",
+      "name": "Khách hỏi thông tin booking hoặc xin xác nhận đặt phòng",
+      "when": "Khách hỏi thông tin booking hoặc xin xác nhận đặt phòng",
+      "priority": 118,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-18:1",
+          "instruction": "Dùng booking đã liên kết với hội thoại nếu đủ xác định; khi cần tra cứu, lấy tên và số điện thoại người đặt còn thiếu.",
+          "required_details": []
+        },
+        {
+          "id": "TH-18:2",
+          "instruction": "Tra cứu PMS. Nếu có nhiều kết quả, hỏi thêm kỳ ở để xác định đúng booking; không hiển thị danh sách booking khác.",
+          "required_details": []
+        },
+        {
+          "id": "TH-18:3",
+          "instruction": "Nếu tìm được, báo đúng trạng thái và thông tin hiện tại; chỉ gọi là đặt phòng thành công khi booking đã xác nhận.",
+          "required_details": []
+        },
+        {
+          "id": "TH-18:4",
+          "instruction": "Nếu hệ thống xác nhận không tìm thấy, báo không tìm thấy booking phù hợp thông tin đã cung cấp và hỗ trợ kiểm tra lại. Lỗi tra cứu thì PS-7, không báo nhầm là không có booking.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_lookup_reservation",
+        "pms_get_reservation"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 19,
+        "id": "TH-18"
+      }
+    },
+    {
+      "id": "TH-19",
+      "name": "Khách xin nhận sớm hoặc trả muộn",
+      "when": "Khách xin nhận sớm hoặc trả muộn",
+      "priority": 119,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-19:1",
+          "instruction": "Xác định booking và giờ khách mong muốn từ thông tin đã có; hỏi phần cần thiết còn thiếu.",
+          "required_details": []
+        },
+        {
+          "id": "TH-19:2",
+          "instruction": "Giải thích khả năng hỗ trợ phụ thuộc lịch trống và việc chuẩn bị nhà; chưa xác nhận được nhận sớm/trả muộn chỉ từ giờ đến dự kiến.",
+          "required_details": []
+        },
+        {
+          "id": "TH-19:3",
+          "instruction": "Ghi nhận yêu cầu và chuyển nhân viên/quản gia kiểm tra theo QĐ-11; có thể hướng dẫn khách liên hệ chú Khanh 0975945786.",
+          "required_details": []
+        },
+        {
+          "id": "TH-19:4",
+          "instruction": "Chỉ thông báo giờ được chấp thuận khi có kết quả đã xác minh. Chưa hứa quản gia tự gọi lại vào ngày nhận phòng khi chưa có cơ chế tiếp nhận/theo dõi.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "checkin-out",
+        "contacts"
+      ],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 20,
+        "id": "TH-19"
+      }
+    },
+    {
+      "id": "TH-21",
+      "name": "Khách đang ở muốn đặt thêm đêm",
+      "when": "Khách đang ở muốn đặt thêm đêm",
+      "priority": 121,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-21:1",
+          "instruction": "Xác định booking đang ở, ngày trả hiện tại và số đêm muốn thêm; hỏi phần còn thiếu.",
+          "required_details": []
+        },
+        {
+          "id": "TH-21:2",
+          "instruction": "Kiểm tra các đêm liên tiếp bắt đầu từ ngày trả hiện tại. Nếu cả khoảng còn trống thì báo có thể đề nghị đặt thêm; nếu chỉ trống một phần thì nêu đúng chuỗi đêm trống liên tiếp ngay sau kỳ ở hiện tại.",
+          "required_details": []
+        },
+        {
+          "id": "TH-21:3",
+          "instruction": "Nếu đêm đầu tiên sau kỳ ở hiện tại không trống thì chưa thể nối dài liên tục; chuyển PS-1 để xem phương án khác. Chưa tự đặt một chuỗi ngắn hơn nếu khách chưa đồng ý.",
+          "required_details": []
+        },
+        {
+          "id": "TH-21:4",
+          "instruction": "Báo giá các đêm muốn thêm, lập phương án và xin khách đồng ý một lần. Mục tiêu nghiệp vụ là đặt thêm không yêu cầu cọc.",
+          "required_details": []
+        },
+        {
+          "id": "TH-21:5",
+          "instruction": "Chỉ tự đặt thêm không cọc khi PMS có chức năng/quyền phù hợp. Nếu chưa hỗ trợ hoặc vẫn yêu cầu cọc, ghi chú \"khách muốn đặt thêm, cần nhân viên xử lý không cọc\" và chuyển nhân viên; chưa báo đã đặt.",
+          "required_details": []
+        },
+        {
+          "id": "TH-21:6",
+          "instruction": "Nếu thực sự tạo được booking đã xác nhận không cọc, gửi thông tin mới, ghi chú \"khách muốn đặt thêm, đã đặt lịch không cọc\" và chuyển nhân viên. Lịch vừa thay đổi thì PS-3; kết quả chưa rõ thì PS-7.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_availability",
+        "pms_rates",
+        "pms_quote",
+        "pms_search_availability",
+        "pms_lookup_reservation",
+        "pms_get_reservation",
+        "pms_get_hold",
+        "pms_get_payment",
+        "pms_create_hold",
+        "pms_confirm_reservation"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 21,
+        "id": "TH-21"
+      }
+    },
+    {
+      "id": "TH-22",
+      "name": "Khách báo quên đồ sau khi trả phòng",
+      "when": "Khách báo quên đồ sau khi trả phòng",
+      "priority": 122,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-22:1",
+          "instruction": "Hướng dẫn khách liên hệ chú Khanh 0975945786 để kiểm tra đồ thất lạc.",
+          "required_details": []
+        },
+        {
+          "id": "TH-22:2",
+          "instruction": "Nếu khách cần nhân viên tiếp nhận trong hội thoại, ghi nhận mô tả đồ, kỳ ở và thông tin liên hệ đã cung cấp rồi chuyển nhân viên. Chưa khẳng định đã tìm thấy hoặc sẽ gửi trả khi chưa có kết quả.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "contacts"
+      ],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 22,
+        "id": "TH-22"
+      }
+    },
+    {
+      "id": "TH-23",
+      "name": "Khách khen, cảm ơn hoặc gửi đánh giá sau khi ở",
+      "when": "Khách khen, cảm ơn hoặc gửi đánh giá sau khi ở",
+      "priority": 123,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "TH-23:1",
+          "instruction": "Cảm ơn ngắn và hẹn hỗ trợ trong lần lưu trú sau.",
+          "required_details": []
+        },
+        {
+          "id": "TH-23:2",
+          "instruction": "Nếu có góp ý cần nhà xem xét hoặc xử lý, lưu ghi chú \"khách đánh giá\" kèm nội dung chính và chuyển nhân viên theo QĐ-11.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TH",
+        "row": 23,
+        "id": "TH-23"
+      }
+    },
+    {
+      "id": "PS-1",
+      "name": "Kỳ ở đã kiểm tra có đêm không còn trống",
+      "when": "Kỳ ở đã kiểm tra có đêm không còn trống",
+      "priority": 101,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "PS-1:1",
+          "instruction": "Đọc kết quả từng đêm; thiếu dữ liệu thì kiểm tra bổ sung. Chỉ báo cả kỳ kín nếu mọi đêm đều đã xác minh không trống.",
+          "required_details": []
+        },
+        {
+          "id": "PS-1:2",
+          "instruction": "Nếu có cả đêm trống và không trống, liệt kê nhóm ít hơn; nếu bằng nhau liệt kê các đêm không trống. Dùng đúng đơn vị đêm theo QĐ-10.",
+          "required_details": []
+        },
+        {
+          "id": "PS-1:3",
+          "instruction": "Chỉ nói không còn trống; không nêu lý do hoặc trạng thái nội bộ. Kiểm tra kỳ thay thế phù hợp và đề xuất đổi lịch.",
+          "required_details": []
+        },
+        {
+          "id": "PS-1:4",
+          "instruction": "Khi khách chọn phương án khác, chọn lại TH theo QĐ-2. PS kết thúc nhưng dữ kiện đã biết được giữ.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_availability",
+        "pms_rates",
+        "pms_quote",
+        "pms_search_availability"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "PS",
+        "row": 2,
+        "id": "PS-1"
+      }
+    },
+    {
+      "id": "PS-2",
+      "name": "Tổng số khách vượt quá 15",
+      "when": "Tổng số khách vượt quá 15",
+      "priority": 102,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "PS-2:1",
+          "instruction": "Giải thích nhà nhận tối đa 15 khách và hỏi đoàn có thể giảm còn không quá 15 khách không.",
+          "required_details": []
+        },
+        {
+          "id": "PS-2:2",
+          "instruction": "Nếu khách giảm còn 15 hoặc ít hơn, lưu tổng mới và chọn lại TH phù hợp theo QĐ-2; kế thừa thông tin đã có.",
+          "required_details": []
+        },
+        {
+          "id": "PS-2:3",
+          "instruction": "Nếu không thể giảm, lưu ghi chú \"khách vượt quá 15 người\" kèm tổng số và nhu cầu, rồi chuyển nhân viên theo QĐ-11.",
+          "required_details": []
+        },
+        {
+          "id": "PS-2:4",
+          "instruction": "Chưa tự giữ/đặt vượt sức chứa và không tự hủy hold/booking cũ chỉ vì chuyển PS.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [
+        "capacity"
+      ],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "PS",
+        "row": 3,
+        "id": "PS-2"
+      }
+    },
+    {
+      "id": "PS-3",
+      "name": "Không giữ/cập nhật được kỳ ở vì lịch vừa thay đổi",
+      "when": "Không giữ/cập nhật được kỳ ở vì lịch vừa thay đổi",
+      "priority": 103,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "PS-3:1",
+          "instruction": "Đọc lại lịch từng đêm của đúng phương án; nếu chưa xác minh được thì PS-7.",
+          "required_details": []
+        },
+        {
+          "id": "PS-3:2",
+          "instruction": "Báo những đêm vừa không còn trống. Chỉ nói cả kỳ không còn trống khi đã xác minh tất cả các đêm; không nói cụ thể bị giữ, bị khóa hay đã có người đặt.",
+          "required_details": []
+        },
+        {
+          "id": "PS-3:3",
+          "instruction": "Kiểm tra kỳ thay thế và đề xuất đổi lịch; khách có thể chủ động quay lại kiểm tra sau. Chưa hứa theo dõi báo trống nếu chưa có chức năng.",
+          "required_details": []
+        },
+        {
+          "id": "PS-3:4",
+          "instruction": "Khách chọn phương án mới thì chọn lại TH theo QĐ-2; chưa tự tạo giữ chỗ thay thế.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_availability",
+        "pms_rates",
+        "pms_quote",
+        "pms_search_availability"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "PS",
+        "row": 4,
+        "id": "PS-3"
+      }
+    },
+    {
+      "id": "PS-4",
+      "name": "Chưa thể cập nhật hoặc hủy giữ chỗ",
+      "when": "Chưa thể cập nhật hoặc hủy giữ chỗ",
+      "priority": 104,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "PS-4:1",
+          "instruction": "Áp dụng khi cập nhật/hủy hold thất bại chắc chắn hoặc đã có tiền cần xử lý; nếu chưa rõ kết quả thì PS-7.",
+          "required_details": []
+        },
+        {
+          "id": "PS-4:2",
+          "instruction": "Báo chưa thể hoàn tất thay đổi/bỏ giữ, cần nhân viên kiểm tra; chưa nói đã cập nhật hoặc hủy.",
+          "required_details": []
+        },
+        {
+          "id": "PS-4:3",
+          "instruction": "Lưu ghi chú \"khách cần cập nhật/hủy giữ lịch; thao tác chưa hoàn tất\" kèm nội dung, tình trạng hold/payment và kết quả đã có.",
+          "required_details": []
+        },
+        {
+          "id": "PS-4:4",
+          "instruction": "Chuyển nhân viên theo QĐ-11. Chưa tạo hold/QR mới khi tình trạng cũ chưa được xử lý.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_get_hold",
+        "pms_get_payment"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "PS",
+        "row": 5,
+        "id": "PS-4"
+      }
+    },
+    {
+      "id": "PS-5",
+      "name": "Cập nhật trực tiếp thông tin booking thất bại",
+      "when": "Cập nhật trực tiếp thông tin booking thất bại",
+      "priority": 105,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "PS-5:1",
+          "instruction": "Báo chưa thể hoàn tất cập nhật booking, cần nhân viên hỗ trợ; chưa khẳng định thông tin đã được sửa.",
+          "required_details": []
+        },
+        {
+          "id": "PS-5:2",
+          "instruction": "Lưu ghi chú \"khách cần sửa trực tiếp thông tin booking; thao tác chưa hoàn tất\" kèm nội dung khách muốn đổi, booking hiện tại và kết quả đã có.",
+          "required_details": []
+        },
+        {
+          "id": "PS-5:3",
+          "instruction": "Chuyển nhân viên theo QĐ-11. Nếu chưa rõ thao tác đã thành công hay chưa, dùng PS-7 để đối chiếu; không tự chuyển sang tạo yêu cầu chờ duyệt.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_lookup_reservation",
+        "pms_get_reservation"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "PS",
+        "row": 6,
+        "id": "PS-5"
+      }
+    },
+    {
+      "id": "PS-6",
+      "name": "Không có thông tin phù hợp trong kho kiến thức đã duyệt",
+      "when": "Không có thông tin phù hợp trong kho kiến thức đã duyệt",
+      "priority": 106,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "PS-6:1",
+          "instruction": "Xác định đúng câu hỏi/chủ đề và kiểm tra nguồn phù hợp; chưa có thông tin thì không tự suy đoán.",
+          "required_details": []
+        },
+        {
+          "id": "PS-6:2",
+          "instruction": "Báo nội dung này cần nhân viên hỗ trợ.",
+          "required_details": []
+        },
+        {
+          "id": "PS-6:3",
+          "instruction": "Lưu ghi chú \"khách hỏi ngoài kho kiến thức\" cùng câu hỏi và ngữ cảnh; chuyển nhân viên theo QĐ-11.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "PS",
+        "row": 7,
+        "id": "PS-6"
+      }
+    },
+    {
+      "id": "PS-7",
+      "name": "Lỗi công cụ/PMS hoặc kết quả nghiệp vụ chưa xác định",
+      "when": "Lỗi công cụ/PMS hoặc kết quả nghiệp vụ chưa xác định",
+      "priority": 107,
+      "rule_ids": [
+        "QĐ-1",
+        "QĐ-2",
+        "QĐ-3",
+        "QĐ-4",
+        "QĐ-5",
+        "QĐ-6",
+        "QĐ-7",
+        "QĐ-8",
+        "QĐ-9",
+        "QĐ-10",
+        "QĐ-11",
+        "QĐ-12",
+        "QĐ-13",
+        "QĐ-14",
+        "QĐ-15"
+      ],
+      "steps": [
+        {
+          "id": "PS-7:1",
+          "instruction": "Phân biệt lỗi đọc dữ liệu, chức năng chưa có, thất bại chắc chắn và thao tác có thể đã được thực hiện nhưng chưa nhận được kết quả.",
+          "required_details": []
+        },
+        {
+          "id": "PS-7:2",
+          "instruction": "Backend đọc lại tài nguyên và đối chiếu thao tác đã lưu; khi thử lại phải dùng đúng thao tác cũ, không tạo yêu cầu mới hoặc ghi nhận tiền lần nữa.",
+          "required_details": []
+        },
+        {
+          "id": "PS-7:3",
+          "instruction": "Nếu xác minh được kết quả, thông báo đúng trạng thái và chọn bước/TH phù hợp theo QĐ-2. Lỗi đọc lịch không được diễn giải thành hết lịch; lỗi tra booking không được diễn giải thành không có booking.",
+          "required_details": []
+        },
+        {
+          "id": "PS-7:4",
+          "instruction": "Nếu chưa thể xác minh, có tiền cần kiểm tra hoặc chức năng chưa hỗ trợ, báo đang cần nhân viên kiểm tra, lưu dữ kiện và kết quả đã có rồi chuyển nhân viên theo QĐ-11.",
+          "required_details": []
+        }
+      ],
+      "knowledge_ids": [],
+      "allowed_pms_tools": [
+        "pms_get_hold",
+        "pms_get_payment",
+        "pms_lookup_reservation",
+        "pms_get_reservation",
+        "pms_availability"
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "PS",
+        "row": 8,
+        "id": "PS-7"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "TT-1",
+      "name": "Hệ thống xác minh đã nhận thanh toán",
+      "steps": [
+        {
+          "id": "TT-1:1",
+          "instruction": "Backend tiếp nhận sự kiện thanh toán hoặc phát hiện qua tra cứu; xác minh đúng giao dịch, số tiền, loại khoản thu và tài nguyên liên quan. Chống xử lý và thông báo trùng.",
+          "required_details": []
+        },
+        {
+          "id": "TT-1:2",
+          "instruction": "Nếu thu cọc cho hold còn hiệu lực và đã đủ cọc, hệ thống xác nhận booking theo phương án khách đã duyệt, rồi đọc lại booking hiện tại.",
+          "required_details": []
+        },
+        {
+          "id": "TT-1:3",
+          "instruction": "Chỉ khi booking đã xác nhận mới gửi thông báo nhận cọc và đặt phòng thành công, kèm kỳ ở và thông tin booking cần thiết. Không yêu cầu khách xác nhận lại.",
+          "required_details": []
+        },
+        {
+          "id": "TT-1:4",
+          "instruction": "Nếu thu số dư cho booking đã xác nhận, thông báo khoản đã nhận và số dư còn lại; không tạo booking mới.",
+          "required_details": []
+        },
+        {
+          "id": "TT-1:5",
+          "instruction": "Nếu đã nhận tiền nhưng chưa đủ cọc hoặc booking chưa xác nhận, báo đúng tình trạng khi phù hợp; chưa gửi xác nhận đặt thành công. Tiền muộn, hold hết hiệu lực/hủy, dữ kiện lệch hoặc không xác minh được thì chuyển nhân viên.",
+          "required_details": []
+        },
+        {
+          "id": "TT-1:6",
+          "instruction": "Khi hội thoại đã được nhân viên tiếp quản, cập nhật kết quả/ghi chú nội bộ và bàn giao; không tự đưa hội thoại về bot.",
+          "required_details": []
+        }
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TT",
+        "row": 2,
+        "id": "TT-1"
+      }
+    },
+    {
+      "id": "TT-2",
+      "name": "Đồng bộ kết quả thay đổi booking do nhân viên xử lý, khi có dữ liệu",
+      "steps": [
+        {
+          "id": "TT-2:1",
+          "instruction": "Khi có kết quả được nhân viên ghi nhận hoặc tích hợp thực sự hỗ trợ, backend đối chiếu đúng booking rồi cập nhật dữ kiện/ghi chú nội bộ; tránh ghi nhận trùng. Không giả định PMS có sẵn sự kiện thông báo thay đổi.",
+          "required_details": []
+        },
+        {
+          "id": "TT-2:2",
+          "instruction": "Các thay đổi cần duyệt đã được bàn giao cho nhân viên trong TH-7. Nhân viên phụ trách phản hồi kết quả và các khoản thu thêm/hoàn tiền; chatbot không tự gửi xác nhận, tạo QR hoặc tiếp tục theo dõi yêu cầu đã bàn giao.",
+          "required_details": []
+        },
+        {
+          "id": "TT-2:3",
+          "instruction": "Kết quả sửa trực tiếp đã được chatbot thông báo trong TH-7 thì không gửi thêm một thông báo trùng qua TT-2.",
+          "required_details": []
+        },
+        {
+          "id": "TT-2:4",
+          "instruction": "Khách hỏi lại thông tin được xử lý theo chế độ hội thoại hiện tại; nếu bot đã được giao lại hội thoại thì dùng TH-18 để đọc booking hiện tại. Sự kiện này không tự đưa hội thoại từ nhân viên về bot.",
+          "required_details": []
+        }
+      ],
+      "source": {
+        "file": "product_docs/rules.xlsx",
+        "sheet": "TT",
+        "row": 3,
+        "id": "TT-2"
+      }
+    }
+  ]
+}

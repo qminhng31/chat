@@ -1,0 +1,237 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow p-6">
+        <h1 class="text-2xl font-bold">Tạo tài khoản mới</h1>
+
+        @if (err) {
+        <div class="mt-2 text-sm text-red-600">{{ err }}</div>
+        }
+
+        <!-- 1 nhập info -->
+        @if (step === 1) {
+        <form class="mt-4 space-y-3" [formGroup]="form" (ngSubmit)="submit()">
+            <div>
+                <label class="text-sm font-medium">Họ và tên</label>
+                <input class="mt-1 w-full rounded-xl border border-gray-200 shadow-sm px-3 py-2 transition hover:bg-gray-50"
+                    formControlName="fullName" />
+                @if (formSubmitted && form.controls.fullName.errors) {
+                <div class="mt-1 text-red-600 text-sm">
+                    {{ form.controls.fullName.errors['backend'] || 'Vui lòng nhập họ và tên' }}
+                </div>
+                }
+            </div>
+
+            <div>
+                <label class="text-sm font-medium">Ngày sinh</label>
+
+                <div class="mt-1">
+                    <app-dob-select [value]="form.controls.dob.value" [disabled]="loading"
+                        [invalid]="!!(formSubmitted && form.controls.dob.errors)" (valueChange)="onDobChange($event)">
+                    </app-dob-select>
+                </div>
+
+                @if (formSubmitted && form.controls.dob.errors) {
+                <div class="mt-1 text-red-600 text-sm">
+                    {{ form.controls.dob.errors['backend'] || 'Vui lòng chọn ngày sinh' }}
+                </div>
+                }
+            </div>
+
+            <div>
+                <label class="text-sm font-medium">Giới tính</label>
+
+                <div class="relative mt-1">
+                    <select
+                        class="w-full appearance-none rounded-xl border border-gray-300 bg-white px-3 py-2.5 pr-9 text-sm text-gray-800 shadow-sm transition hover:bg-gray-50"
+                        formControlName="gender">
+                        <option value="">Chọn giới tính</option>
+                        @for (item of genderOptions; track item.value) {
+                        <option [value]="item.value">{{ item.label }}</option>
+                        }
+                    </select>
+
+                    <i
+                        class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-gray-400">
+                    </i>
+                </div>
+
+                @if (formSubmitted && form.controls.gender.errors) {
+                <div class="mt-1 text-red-600 text-sm">
+                    {{ form.controls.gender.errors['backend'] || 'Vui lòng chọn giới tính' }}
+                </div>
+                }
+            </div>
+
+            <div>
+                <label class="text-sm font-medium">Email</label>
+                <input class="mt-1 w-full rounded-xl border border-gray-200 shadow-sm px-3 py-2 transition hover:bg-gray-50"
+                    formControlName="email" />
+                @if (formSubmitted && form.controls.email.errors) {
+                <div class="mt-1 text-red-600 text-sm">
+                    {{
+                    form.controls.email.errors['backend']
+                    || (form.controls.email.errors['email']
+                    ? 'Email không hợp lệ'
+                    : 'Vui lòng nhập email')
+                    }}
+                </div>
+                }
+            </div>
+
+            <div>
+                <label class="text-sm font-medium">Số điện thoại</label>
+                <input class="mt-1 w-full rounded-xl border border-gray-200 shadow-sm px-3 py-2 transition hover:bg-gray-50"
+                    formControlName="phone" />
+                @if (formSubmitted && form.controls.phone.errors) {
+                <div class="mt-1 text-red-600 text-sm">
+                    {{ form.controls.phone.errors['backend'] || 'Vui lòng nhập số điện thoại' }}
+                </div>
+                }
+            </div>
+
+            <div>
+                <label class="text-sm font-medium">Mật khẩu</label>
+                <div class="relative">
+                    <input class="mt-1 w-full rounded-xl border border-gray-200 shadow-sm px-3 py-2 transition hover:bg-gray-50"
+                        [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+                    <button type="button"
+                        class="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-black"
+                        (click)="togglePassword()" tabindex="-1">
+                        <i class="fa-regular" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                    </button>
+                </div>
+                @if (formSubmitted && form.controls.password.errors) {
+                <div class="mt-1 text-red-600 text-sm">
+                    {{ form.controls.password.errors['backend'] || 'Vui lòng nhập mật khẩu' }}
+                </div>
+                }
+            </div>
+
+            <div>
+                <label class="text-sm font-medium">Nhập lại mật khẩu</label>
+                <div class="relative">
+                    <input class="mt-1 w-full rounded-xl border border-gray-200 shadow-sm px-3 py-2 transition hover:bg-gray-50"
+                        [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword" />
+                    <button type="button"
+                        class="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-black"
+                        (click)="toggleConfirmPassword()" tabindex="-1">
+                        <i class="fa-regular" [ngClass]="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                    </button>
+                </div>
+
+                @if (formSubmitted && form.controls.confirmPassword.errors?.['required']) {
+                <div class="mt-1 text-red-600 text-sm">
+                    Vui lòng nhập xác nhận mật khẩu
+                </div>
+                }
+
+                @if (
+                formSubmitted
+                && !form.controls.confirmPassword.errors?.['required']
+                && form.errors?.['passwordMismatch']
+                ) {
+                <div class="mt-1 text-red-600 text-sm">
+                    Mật khẩu xác nhận không khớp
+                </div>
+                }
+            </div>
+
+            <button type="submit" class="w-full rounded-lg py-2 bg-black text-white disabled:opacity-50"
+                [disabled]="loading">
+                {{ loading ? 'Đang xử lý...' : 'Tạo tài khoản' }}
+            </button>
+
+            <div class="mt-4">
+                Đã có tài khoản?
+                <a class="text-cyan-600 hover:underline" routerLink="/login">Đăng nhập</a>
+            </div>
+        </form>
+        }
+
+        <!-- 2 verify otp -->
+        @if (step === 2) {
+        <div class="mt-4 space-y-4" [formGroup]="otp">
+            @if (otpErrCommon) {
+            <div class="mt-2 text-sm text-red-600">{{ otpErrCommon }}</div>
+            }
+
+            <div class="text-sm">
+                Hệ thống đã gửi OTP tới:
+                <div><b>Email:</b> {{ form.value.email }}</div>
+                <div><b>SĐT:</b> {{ form.value.phone }}</div>
+            </div>
+
+            <div class="p-3 border border-gray-200 shadow-sm rounded-xl">
+                <div class="flex items-center justify-between">
+                    <b>{{ form.value.email }}</b>
+                    <span class="text-sm" [class.text-green-700]="emailVerified" [class.text-gray-500]="!emailVerified">
+                        {{ emailVerified ? 'Đã xác minh' : 'Chưa xác minh' }}
+                    </span>
+                </div>
+
+                <input class="mt-2 w-full rounded-xl border border-gray-200 shadow-sm px-3 py-2 transition hover:bg-gray-50"
+                    formControlName="emailCode" placeholder="Nhập OTP" />
+
+                @if (otpErrEmail) {
+                <div class="mt-2 text-sm text-red-600">{{ otpErrEmail }}</div>
+                }
+
+                @if (otpOkEmail) {
+                <div class="mt-2 text-sm text-green-700">{{ otpOkEmail }}</div>
+                }
+
+                <button type="button" class="mt-2 w-full rounded-lg py-2 bg-black text-white disabled:opacity-50"
+                    (click)="verifyEmail()" [disabled]="loading || emailVerified">
+                    {{ loading ? 'Đang xử lý...' : 'Xác minh Email' }}
+                </button>
+            </div>
+
+            <div class="p-3 border border-gray-200 shadow-sm rounded-xl">
+                <div class="flex items-center justify-between">
+                    <b>{{ form.value.phone }}</b>
+                    <span class="text-sm" [class.text-green-700]="phoneVerified" [class.text-gray-500]="!phoneVerified">
+                        {{ phoneVerified ? 'Đã xác minh' : 'Chưa xác minh' }}
+                    </span>
+                </div>
+
+                <input class="mt-2 w-full rounded-xl border border-gray-200 shadow-sm px-3 py-2 transition hover:bg-gray-50"
+                    formControlName="phoneCode" placeholder="Nhập OTP" />
+
+                @if (otpErrPhone) {
+                <div class="mt-2 text-sm text-red-600">{{ otpErrPhone }}</div>
+                }
+
+                @if (otpOkPhone) {
+                <div class="mt-2 text-sm text-green-700">{{ otpOkPhone }}</div>
+                }
+
+                <button type="button" class="mt-2 w-full rounded-lg py-2 bg-black text-white disabled:opacity-50"
+                    (click)="verifyPhone()" [disabled]="loading || phoneVerified">
+                    {{ loading ? 'Đang xử lý...' : 'Xác minh SĐT' }}
+                </button>
+            </div>
+
+            <button type="button" class="w-full rounded-lg py-2 bg-black text-white disabled:opacity-50"
+                (click)="completeRegister()" [disabled]="loading || !(emailVerified && phoneVerified)">
+                {{ loading ? 'Đang xử lý...' : 'Tạo tài khoản' }}
+            </button>
+
+            <button type="button" class="w-full rounded-lg py-2 border" (click)="backToStep1()" [disabled]="loading">
+                Quay lại
+            </button>
+        </div>
+        }
+
+        <!-- 3 success -->
+        @if (step === 3 && success) {
+        <div class="mt-4">
+            <div class="text-green-700">
+                {{ successMsg || 'Tạo tài khoản thành công' }}
+            </div>
+
+            <button type="button" class="mt-3 w-full rounded-lg py-2 bg-black text-white" (click)="goLogin()">
+                Đi tới trang đăng nhập
+            </button>
+        </div>
+        }
+    </div>
+</div>

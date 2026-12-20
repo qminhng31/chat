@@ -1,0 +1,25 @@
+@if (message) {
+<div class="pointer-events-none fixed z-[100] left-32 right-0 top-18 flex justify-start">
+
+    <div class="ml-6 w-fit max-w-[520px] pointer-events-auto
+      flex items-start gap-3 rounded-2xl border border-green-200
+      bg-green-50 px-4 py-3 shadow-lg">
+
+        <div class="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-white">
+            <i class="fa-solid fa-check text-sm"></i>
+        </div>
+
+        <div class="min-w-0">
+            <div class="text-sm font-semibold text-green-900">Thành công</div>
+            <div class="text-sm text-green-800 break-words">{{ message }}</div>
+        </div>
+
+        <button type="button" class="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-full
+        text-green-900/60 hover:bg-green-100 hover:text-green-900" (click)="clear()">
+            <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+
+    </div>
+
+</div>
+}

@@ -1,0 +1,187 @@
+<div class="space-y-4 p-4">
+    <!-- Top row -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="text-sm text-gray-500">
+            Tổng: {{ filteredItems.length }}
+        </div>
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <!-- refresh -->
+            <button type="button"
+                class="ml-2 mr-auto rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60"
+                (click)="refreshListings()" [disabled]="loading">
+                <i class="fa-solid fa-arrow-rotate-right" [class.animate-spin]="loading"></i>
+            </button>
+
+            <!-- search (with clear) -->
+            <div class="relative w-full sm:w-80">
+                <input type="text" [formControl]="qCtrl"
+                    class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-9 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400"
+                    placeholder="Tìm kiếm" />
+
+                @if (qCtrl.value) {
+                <button type="button"
+                    class="absolute right-1 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                    (click)="clearSearch()" aria-label="Xóa tìm kiếm" title="Xóa">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+                }
+            </div>
+
+            <!-- page size (frontend) -->
+            <div class="relative w-full sm:w-24">
+                <select class="appearance-none w-full rounded-lg border border-gray-200 bg-white px-3 py-2 pr-8 text-sm font-semibold text-gray-800
+           outline-none shadow-sm hover:bg-gray-50" [ngModel]="pageSize" (ngModelChange)="setPageSize($event)">
+                    <option [ngValue]="5">5</option>
+                    <option [ngValue]="10">10</option>
+                    <option [ngValue]="20">20</option>
+                    <option [ngValue]="50">50</option>
+                    <option [ngValue]="100">100</option>
+                </select>
+
+                <i
+                    class="fa-solid fa-angle-down pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                </i>
+            </div>
+
+            <a routerLink="/admin/listings/add"
+                class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+                + Thêm nhà
+            </a>
+        </div>
+    </div>
+
+    <!-- Error -->
+    @if (err) {
+    <div class="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        {{ err }}
+    </div>
+    }
+
+    <!-- Empty -->
+    @if (!loading && !err && filteredItems.length === 0) {
+    <div class="rounded-2xl border border-gray-200 shadow-sm bg-white p-6 text-sm text-gray-600">
+        Chưa có nhà nào
+    </div>
+    }
+
+    <!-- Table -->
+    @if (filteredItems.length > 0) {
+    <div class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full table-auto text-left text-sm text-gray-700">
+                <thead
+                    class="border-b border-slate-300 bg-slate-700 text-xs font-semibold uppercase tracking-wide text-slate-100">
+                    <tr>
+                        <th class="min-w-[280px] px-5 py-3">Nhà</th>
+                        <th class="min-w-[260px] px-5 py-3">Địa chỉ</th>
+                        <th class="w-[120px] whitespace-nowrap px-5 py-3 text-center">Yêu cầu chờ</th>
+                        <th class="w-[130px] whitespace-nowrap px-5 py-3 text-center">Ngày thêm</th>
+                        <th class="w-[120px] whitespace-nowrap px-5 py-3 text-center">Tình trạng</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-100">
+                    @for (x of pagedItems; track trackById($index, x)) {
+                    <tr (click)="openListing(x)"
+                        class="group cursor-pointer transition-colors duration-150 hover:bg-gray-50">
+
+                        <!-- Nhà -->
+                        <td class="px-5 py-2.5 align-middle">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div
+                                    class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-50 ring-1 ring-gray-200">
+                                    @if (imgSrc(x.primaryImageObjectKey); as src) {
+                                    <img [src]="src" (click)="$event.stopPropagation(); openPreview(src)"
+                                        class="h-full w-full object-cover transition duration-200 group-hover:scale-[1.02]" />
+                                    } @else {
+                                    <i class="fa-regular fa-image text-gray-400"></i>
+                                    }
+                                </div>
+
+                                <div class="min-w-0">
+                                    <div class="break-words whitespace-normal font-semibold text-gray-900 leading-5">
+                                        {{ x.name }}
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        ID: {{ x.id }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Địa chỉ -->
+                        <td class="px-5 py-2.5 align-middle text-gray-700">
+                            <div class="break-words whitespace-normal leading-5">
+                                {{ x.address }}
+                            </div>
+                        </td>
+
+                        <!-- pending -->
+                        <td class="px-5 py-2.5 align-middle text-center tabular-nums font-semibold text-gray-800">
+                            0
+                        </td>
+
+                        <!-- Ngày thêm -->
+                        <td class="px-5 py-2.5 align-middle text-center whitespace-nowrap text-gray-700">
+                            {{ x.createdAt | date:'dd/MM/yyyy':'+0700' }}
+                        </td>
+
+                        <!-- Tình trạng -->
+                        <td class="px-5 py-2.5 align-middle text-center whitespace-nowrap">
+                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ring-1"
+                                [ngClass]="{
+                                'bg-green-50 text-green-700 ring-green-200': x.status === 'ACTIVE',
+                                'bg-gray-100 text-gray-700 ring-gray-200': x.status === 'DISABLED'
+                            }">
+                                {{ x.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- pagination -->
+        <div class="flex items-center justify-between border-t border-slate-300 bg-slate-100 px-5 py-3">
+            <div class="text-sm text-gray-600">
+                Trang {{ page }} / {{ totalPages }}
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button"
+                    class="rounded-xl border border-gray-200 bg-white pl-2.5 pr-3.5 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+                    (click)="prev()" [disabled]="page <= 1 || loading">
+                    <i class="fa-solid fa-angle-left"></i>
+                    Trước
+                </button>
+
+                <button type="button"
+                    class="rounded-xl border border-gray-200 bg-white pl-3.5 pr-2.5 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+                    (click)="next()" [disabled]="page >= totalPages || loading">
+                    Sau
+                    <i class="fa-solid fa-angle-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</div>
+
+<!-- PREVIEW -->
+@if (showPreview) {
+<div class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70" (click)="closePreview()">
+    <div class="relative max-h-[90vh] max-w-[90vw]" (click)="$event.stopPropagation()">
+        <button type="button"
+            class="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow"
+            (click)="closePreview()" aria-label="Đóng" title="Đóng">
+            ✕
+        </button>
+
+        @if (previewUrl) {
+        <img [src]="previewUrl" class="max-h-[90vh] max-w-[90vw] rounded-lg bg-white object-contain" />
+        }
+    </div>
+</div>
+}

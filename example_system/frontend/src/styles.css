@@ -1,0 +1,41 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import "tailwindcss";
+
+* {
+  cursor: default;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: hidden;
+  overscroll-behavior: none;
+  overflow-anchor: none;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Chrome, Edge, Safari */
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+.no-spinner {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}

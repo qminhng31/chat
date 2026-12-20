@@ -1,0 +1,168 @@
+# Ví dụ cho 19 thao tác external — hợp đồng 4.0.0.
+# Đọc hướng dẫn tại external-api-cskh.md và external-api-payments.md.
+# Thay host, listingId và apiKey bằng thông tin môi trường cần gọi.
+# localhost chỉ dùng trên máy chạy backend; không ghi khóa thật vào tài liệu.
+# Đổi ngày demo thành ngày trong phạm vi hôm nay..+365, lấy số tiền từ quotes.
+@host = http://localhost:3000
+@listingId = 123
+@apiKey = REPLACE_WITH_PARTNER_KEY
+@base = {{host}}/api/external/v1/listings/{{listingId}}
+@checkIn = 2027-01-10
+@checkOut = 2027-01-12
+@holdId = REPLACE_AFTER_CREATE
+@holdVersion = 1
+@reservationId = REPLACE_AFTER_CONFIRMATION
+@reservationVersion = 1
+@requestId = REPLACE_WITH_SHARED_NUMERIC_REQUEST_ID
+@paymentId = REPLACE_WITH_HOSTAMI_PAYMENT_UUID
+
+### Lịch: from/to gồm cả hai đầu
+GET {{base}}/availability?from={{checkIn}}&to={{checkOut}}
+Authorization: Bearer {{apiKey}}
+
+### Giá các đêm; không chỉnh giá qua external
+GET {{base}}/rates?from={{checkIn}}&to={{checkOut}}
+Authorization: Bearer {{apiKey}}
+
+### Báo giá: checkOut không tính thành đêm
+POST {{base}}/quotes
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{"checkIn":"{{checkIn}}","checkOut":"{{checkOut}}","guestCount":8}
+
+### Ngày linh hoạt trong đúng nhà; cả kỳ ở nằm trong from/to
+POST {{base}}/availability/search
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{"from":"2027-01-10","to":"2027-02-10","nights":2,"guestCount":8,"limit":3}
+
+### Giữ lịch — expectedTotal phải lấy từ quotes; đổi mã cho một lần giữ mới
+POST {{base}}/holds
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-hold-001
+Content-Type: application/json
+
+{"externalId":"CRM-HOLD-001","checkIn":"{{checkIn}}","checkOut":"{{checkOut}}","guestCount":8,"guest":{"name":"Nguyễn Văn A","phone":"0901234567"},"expectedTotal":2000000,"durationMinutes":30}
+
+### Đọc hold lấy version hiện tại
+GET {{base}}/holds/{{holdId}}
+Authorization: Bearer {{apiKey}}
+
+### Sửa ghi chú hold, không tính lại giá
+PATCH {{base}}/holds/{{holdId}}
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-hold-note-001
+If-Match: "{{holdVersion}}"
+Content-Type: application/json
+
+{"note":"Khách dự kiến đến tối"}
+
+### Tra cứu payment mock/callback
+GET {{base}}/payments/{{paymentId}}
+Authorization: Bearer {{apiKey}}
+
+### Tạo/lấy lại payment mock; tạo hold đã tự tạo payment
+POST {{base}}/holds/{{holdId}}/payments
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-checkout-001
+If-Match: "{{holdVersion}}"
+Content-Type: application/json
+
+{"purpose":"DEPOSIT"}
+
+### Thu số dư của booking đã xác nhận, không thu lại tiền đã nhận
+POST {{base}}/reservations/{{reservationId}}/payments
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-balance-001
+If-Match: "{{reservationVersion}}"
+Content-Type: application/json
+
+{"purpose":"BALANCE"}
+
+### Đối soát thủ công; không gửi thêm cho khoản tiền đã giả lập
+POST {{base}}/booking-requests
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-payment-001
+If-Match: "{{holdVersion}}"
+Content-Type: application/json
+
+{"externalId":"CRM-PAY-001","kind":"PAYMENT_VERIFICATION","holdId":"{{holdId}}","summary":"Khách báo chuyển cọc","requested":{"amountReported":1000000,"evidenceReference":"crm:attachment-001"}}
+
+### Theo dõi yêu cầu — khi kết thúc đọc lại hold lấy reservationId
+GET {{base}}/booking-requests/{{requestId}}
+Authorization: Bearer {{apiKey}}
+
+### Xác nhận trực tiếp chỉ khi đủ cọc đã xác minh hoặc cọc bằng 0
+POST {{base}}/reservations
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-confirm-001
+If-Match: "{{holdVersion}}"
+Content-Type: application/json
+
+{"holdId":"{{holdId}}"}
+
+### Bỏ hold HOLD — ví dụ thay thế cho flow thanh toán
+POST {{base}}/holds/{{holdId}}/cancel
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-release-001
+If-Match: "{{holdVersion}}"
+Content-Type: application/json
+
+{}
+
+### Tra đúng một booking theo tên + điện thoại, không trả danh sách
+POST {{base}}/reservations/lookup
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{"identity":{"name":"Nguyễn Văn A","phone":"0901234567"},"checkIn":"{{checkIn}}"}
+
+### Booking của tích hợp
+GET {{base}}/reservations/{{reservationId}}
+Authorization: Bearer {{apiKey}}
+
+### Số khách chỉ là metadata, không tăng giá
+PATCH {{base}}/reservations/{{reservationId}}
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-details-001
+If-Match: "{{reservationVersion}}"
+Content-Type: application/json
+
+{"guestCount":10,"arrivalTime":"20:00","note":"Khách đến tối"}
+
+### Xin đổi ngày — quote kỳ mới trước, gửi đúng expectedTotal mới, đợi duyệt
+PATCH {{base}}/reservations/{{reservationId}}
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-dates-001
+If-Match: "{{reservationVersion}}"
+Content-Type: application/json
+
+{"externalId":"CRM-DATES-001","identity":{"name":"Nguyễn Văn A","phone":"0901234567"},"checkIn":"2027-01-15","checkOut":"2027-01-17","expectedTotal":2000000,"reason":"Khách xin đổi lịch"}
+
+### Xin hủy — chưa mở lịch trước khi nhân viên duyệt
+POST {{base}}/reservations/{{reservationId}}/cancel
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-cancel-001
+If-Match: "{{reservationVersion}}"
+Content-Type: application/json
+
+{"externalId":"CRM-CANCEL-001","identity":{"name":"Nguyễn Văn A","phone":"0901234567"},"reason":"Khách xin hủy"}
+
+### Xin hoàn — độc lập với hủy, chỉ ghi nhận sau khi nhân viên kiểm tra giao dịch hoàn
+POST {{base}}/booking-requests
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: demo-refund-001
+If-Match: "{{reservationVersion}}"
+Content-Type: application/json
+
+{"externalId":"CRM-REFUND-001","kind":"REFUND","reservationId":"{{reservationId}}","identity":{"name":"Nguyễn Văn A","phone":"0901234567"},"summary":"Khách xin hoàn một phần","requested":{"amount":500000}}
+
+### Giả lập thanh toán thành công cho QR mock (chỉ gọi khi muốn ghi nhận đã nhận tiền)
+POST {{base}}/payments/{{paymentId}}/mock-pay
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: mock-success-001
+Content-Type: application/json
+
+{}

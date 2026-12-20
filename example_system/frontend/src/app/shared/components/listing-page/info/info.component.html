@@ -1,0 +1,483 @@
+@if (loadingListing) {
+<div class="py-6 text-sm text-gray-500">
+    Đang tải...
+</div>
+}
+
+@if (!loadingListing && listingErr) {
+<div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+    {{ listingErr }}
+</div>
+}
+
+@if (!loadingListing && !listingErr && listing; as l) {
+
+<!-- ===== SECTION 1: Top ===== -->
+<div class="flex items-start gap-4">
+    <div class="h-26 w-26 shrink-0 overflow-hidden rounded-2xl bg-gray-100">
+        @if (l.primaryImageUrl) {
+        <img [src]="l.primaryImageUrl" (click)="openPreview(l.primaryImageUrl)" class="h-full w-full object-cover" />
+        }
+    </div>
+
+    <div class="min-w-0 min-h-32 flex-1">
+        <div class="text-lg font-bold text-gray-900 leading-snug">
+            {{ l.name || '—' }}
+        </div>
+
+        <div class="mt-1 w-fit rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-500">
+            ID: {{ listingId }}
+        </div>
+
+        <button type="button"
+            class="mt-3 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50">
+            <i class="fa-regular fa-images text-gray-500"></i>
+            Thư viện ảnh
+        </button>
+    </div>
+</div>
+
+<div class="divide-y divide-gray-200">
+    <!-- ===== SECTION 2: Address ===== -->
+    <div class="pb-5">
+        <div class="flex items-center justify-between">
+            <div class="text-base font-bold text-gray-700">Địa chỉ</div>
+
+            @if (l.locationLink) {
+            <button type="button"
+                class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 active:scale-95"
+                (click)="copyLocationLink(l.locationLink)">
+                <i class="fa-regular fa-copy"></i>
+                Copy link vị trí
+            </button>
+            }
+        </div>
+
+        <div class="mt-1 text-sm text-gray-800">
+            {{ l.address || '—' }}
+        </div>
+    </div>
+
+    <!-- ===== SECTION 3: Listing info ===== -->
+    <div class="py-5">
+        <div class="text-base font-bold text-gray-700">Thông tin nhà</div>
+
+        <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Sức chứa</div>
+                <div class="text-sm font-semibold text-gray-800">{{ l.capacity ?? '—' }}</div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Số chỗ đỗ xe</div>
+                <div class="text-sm font-semibold text-gray-800">{{ l.parkingSlotCount ?? '—' }}</div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Số phòng ngủ</div>
+                <div class="text-sm font-semibold text-gray-800">{{ l.bedroomCount ?? '—' }}</div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Số nhà vệ sinh</div>
+                <div class="text-sm font-semibold text-gray-800">{{ l.bathroomCount ?? '—' }}</div>
+            </div>
+
+            @if (l.bedroomConfig) {
+            <div class="sm:col-span-2 rounded-2xl bg-gray-100 p-4">
+                <div class="text-sm font-semibold text-gray-800">Cấu hình phòng ngủ</div>
+
+                <div class="mt-2 space-y-1">
+                    @for (line of toBulletLines(l.bedroomConfig); track $index) {
+                    <div class="flex items-start gap-2 text-sm text-gray-700">
+                        <span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400"></span>
+                        <span>{{ line }}</span>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Có hồ bơi</div>
+                <i class="fa-solid text-sm"
+                    [ngClass]="boolValue(l.hasSwimmingPool) ? 'fa-check text-emerald-600' : 'fa-xmark text-red-500'">
+                </i>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Có bếp</div>
+                <i class="fa-solid text-sm"
+                    [ngClass]="boolValue(l.hasKitchen) ? 'fa-check text-emerald-600' : 'fa-xmark text-red-500'">
+                </i>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Có đồ dùng nhà bếp</div>
+                <i class="fa-solid text-sm"
+                    [ngClass]="boolValue(l.hasKitchenUtensils) ? 'fa-check text-emerald-600' : 'fa-xmark text-red-500'">
+                </i>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Có dụng cụ ăn uống</div>
+                <i class="fa-solid text-sm"
+                    [ngClass]="boolValue(l.hasDiningUtensils) ? 'fa-check text-emerald-600' : 'fa-xmark text-red-500'">
+                </i>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Có máy giặt</div>
+                <i class="fa-solid text-sm"
+                    [ngClass]="boolValue(l.hasWashingMachine) ? 'fa-check text-emerald-600' : 'fa-xmark text-red-500'">
+                </i>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Cho phép thú cưng</div>
+                <i class="fa-solid text-sm"
+                    [ngClass]="boolValue(l.allowsPets) ? 'fa-check text-emerald-600' : 'fa-xmark text-red-500'">
+                </i>
+            </div>
+
+            @if (l.note) {
+            <div class="sm:col-span-2 rounded-2xl bg-gray-100 p-4">
+                <div class="text-sm font-semibold text-gray-800">Thông tin thêm</div>
+
+                <div class="mt-2 space-y-1">
+                    @for (line of toBulletLines(l.note); track $index) {
+                    <div class="flex items-start gap-2 text-sm text-gray-700">
+                        <span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400"></span>
+                        <span>{{ line }}</span>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+
+    <!-- ===== SECTION 4: Stay rules ===== -->
+    <div class="py-5">
+        <div class="text-base font-bold text-gray-700">
+            Thời gian & giới hạn
+        </div>
+
+        <div class="mt-3 space-y-2">
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Giờ nhận phòng</div>
+                <div class="text-sm font-semibold text-gray-800">
+                    {{ l.checkInTime || '—' }}
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Giờ trả phòng</div>
+                <div class="text-sm font-semibold text-gray-800">
+                    {{ l.checkOutTime || '—' }}
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Số đêm tối thiểu</div>
+                <div class="text-sm font-semibold text-gray-800">
+                    {{ l.minimumNights ?? '—' }}
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Số đêm tối đa</div>
+                <div class="text-sm font-semibold text-gray-800">
+                    {{ l.maximumNights ?? '—' }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SECTION 5: Payment ===== -->
+    <div class="py-5">
+        <div class="flex items-center justify-between">
+            <div class="text-base font-bold text-gray-700">Thanh toán</div>
+        </div>
+
+        @if (l.paymentInfoImageUrl) {
+        <div class="mt-3 overflow-hidden rounded-2xl bg-gray-100">
+            <img [src]="l.paymentInfoImageUrl" (click)="openPreview(l.paymentInfoImageUrl)"
+                class="h-full w-full object-cover" />
+        </div>
+        }
+
+        @if (paymentInfoLines(l.paymentInfo).length) {
+        <div class="mt-2 rounded-2xl bg-gray-100 p-4 text-sm text-gray-700 whitespace-pre-line">
+            @for (line of paymentInfoLines(l.paymentInfo); track $index) {
+            <div>{{ line }}</div>
+            }
+        </div>
+        } @else {
+        <div class="mt-2 rounded-2xl bg-gray-50 p-3 text-sm text-gray-500">
+            Chưa có thông tin thanh toán
+        </div>
+        }
+
+        <div class="mt-4 grid grid-cols-1 gap-2">
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Mức cọc đặt lịch</div>
+                <div class="text-sm font-semibold text-gray-800">
+                    {{ percentText(l.bookingDepositPercent) }}
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Mức cọc giữ lịch</div>
+                <div class="text-sm font-semibold text-gray-800">
+                    {{ percentText(l.holdDepositPercent) }}
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">Mức hoa hồng mặc định</div>
+                <div class="text-sm font-semibold text-gray-800">
+                    {{ percentText(l.defaultCommissionPercent) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SECTION 6: Contact ===== -->
+    <div class="py-5">
+        <div class="flex items-center justify-between gap-3">
+            <div class="text-base font-bold text-gray-700">Liên hệ</div>
+
+            <button type="button"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+                title="Nhắn tin">
+                <i class="fa-regular fa-message"></i>
+            </button>
+        </div>
+
+        <div class="mt-4">
+            <app-user-card [userCode]="l.contactUserCode" (preview)="openPreview($event)"></app-user-card>
+        </div>
+    </div>
+
+    <!-- ===== SECTION 7: Times ===== -->
+    @if (canEdit) {
+    <div class="py-5 text-sm text-gray-700 space-y-1">
+        <div>
+            <span class="text-gray-500">Thêm lúc:</span>
+            <span class="font-semibold text-gray-900">
+                {{ l.createdAt ? (l.createdAt | date:'dd/MM/yyyy HH:mm':'+0700') : '—' }}
+            </span>
+        </div>
+        <div>
+            <span class="text-gray-500">Cập nhật gần nhất:</span>
+            <span class="font-semibold text-gray-900">
+                {{ l.updatedAt ? (l.updatedAt | date:'dd/MM/yyyy HH:mm':'+0700') : '—' }}
+            </span>
+        </div>
+
+        <div class="pt-3 -mb-4 flex justify-center">
+            <button type="button"
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+                (click)="openEditListingDialog()">
+                <i class="fa-solid fa-pen-to-square"></i>
+                Sửa
+            </button>
+        </div>
+    </div>
+    }
+</div>
+}
+
+<!-- ===== DIALOG ===== -->
+@if (listingDialogOpen && canEdit) {
+<div class="fixed inset-0 z-[70]">
+    <div class="absolute inset-0 bg-black/40"></div>
+
+    <div
+        class="absolute left-1/2 top-1/2 w-[860px] max-w-[94vw] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white shadow-xl overflow-hidden">
+        <div class="flex items-center justify-between gap-3 bg-slate-300/80 px-5 py-4">
+            <div class="text-base font-bold text-gray-900">Sửa thông tin nhà</div>
+
+            <button type="button"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                (click)="closeEditListingDialog()" [disabled]="listingSaving">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="max-h-[72vh] overflow-auto p-5">
+            @if (listingDialogErr) {
+            <div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {{ listingDialogErr }}
+            </div>
+            }
+
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <!-- LEFT: basic -->
+                <div class="space-y-4">
+                    <div>
+                        <div class="mb-1 text-xs font-semibold text-gray-600">Tên nhà</div>
+                        <input
+                            class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                            [(ngModel)]="editListingForm.name" placeholder="Nhập tên nhà" />
+                    </div>
+
+                    <div>
+                        <div class="mb-1 text-xs font-semibold text-gray-600">Sức chứa</div>
+                        <input type="number" autoSelectOnFirstClick
+                            class="appearance-none no-spinner w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                            [(ngModel)]="editListingForm.capacity" placeholder="Ví dụ: 10" />
+                    </div>
+
+                    <div>
+                        <div class="mb-1 text-xs font-semibold text-gray-600">Địa chỉ</div>
+                        <textarea rows="3"
+                            class="w-full resize-none rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                            [(ngModel)]="editListingForm.address" placeholder="Nhập địa chỉ"></textarea>
+                    </div>
+
+                    <div>
+                        <div class="mb-1 text-xs font-semibold text-gray-600">Link vị trí</div>
+                        <input
+                            class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                            [(ngModel)]="editListingForm.locationLink" placeholder="Link vị trí của nhà trên bản đồ" />
+                    </div>
+
+                    <div>
+                        <div class="mb-1 text-xs font-semibold text-gray-600">Thông tin thanh toán</div>
+                        <textarea rows="5"
+                            class="w-full resize-none rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                            [(ngModel)]="editListingForm.paymentInfo"
+                            placeholder="Ví dụ: STK, ngân hàng, nội dung chuyển khoản..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <div class="mb-1 text-xs font-semibold text-gray-600">Mức cọc đặt lịch</div>
+                            <div class="relative">
+                                <input type="number" min="0" max="100" autoSelectOnFirstClick
+                                    class="appearance-none no-spinner w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-8 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                                    [(ngModel)]="editListingForm.bookingDepositPercent" placeholder="Ví dụ: 50" />
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">%</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="mb-1 text-xs font-semibold text-gray-600">Mức cọc giữ lịch</div>
+                            <div class="relative">
+                                <input type="number" min="0" max="100" autoSelectOnFirstClick
+                                    class="appearance-none no-spinner w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-8 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                                    [(ngModel)]="editListingForm.holdDepositPercent" placeholder="Ví dụ: 30" />
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: images -->
+                <div class="space-y-4">
+                    <div class="rounded-2xl border border-gray-200 bg-gray-50/60 p-4">
+                        <div class="text-sm font-bold text-gray-900">Ảnh nhà</div>
+
+                        <div class="mt-4 grid grid-cols-2">
+                            <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white">
+                                @if (coverEffectiveUrl) {
+                                <img [src]="coverEffectiveUrl" class="h-44 w-full object-cover" />
+                                } @else {
+                                <div class="flex h-44 items-center justify-center text-sm font-semibold text-gray-500">
+                                    Chưa có ảnh
+                                </div>
+                                }
+                            </div>
+
+                            <div class="flex flex-col ml-4 gap-2 justify-center">
+                                <input type="file" accept="image/*" class="sr-only" #coverInput
+                                    (change)="onPickCoverFile($event)" />
+
+                                <button type="button"
+                                    class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50"
+                                    (click)="coverInput.click()">
+                                    <i class="fa-solid fa-image text-gray-500"></i>
+                                    Chọn ảnh
+                                </button>
+
+                                @if (editListingForm.coverFile) {
+                                <button type="button"
+                                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 active:scale-95"
+                                    (click)="clearCoverFile(coverInput)">
+                                    <i class="fa-solid fa-xmark"></i>
+                                    Bỏ chọn
+                                </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-gray-200 bg-gray-50/60 p-4">
+                        <div class="text-sm font-bold text-gray-900">Ảnh thông tin thanh toán</div>
+                        <div class="mt-1 text-xs text-gray-500">Không bắt buộc</div>
+
+                        <div class="mt-4 grid grid-cols-2">
+                            <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white">
+                                @if (paymentEffectiveUrl) {
+                                <img [src]="paymentEffectiveUrl" class="h-44 w-full object-cover"
+                                    alt="Payment preview" />
+                                } @else {
+                                <div class="flex h-44 items-center justify-center text-sm font-semibold text-gray-500">
+                                    Chưa có ảnh
+                                </div>
+                                }
+                            </div>
+
+                            <div class="flex flex-col ml-4 gap-2 justify-center">
+                                <input type="file" accept="image/*" class="sr-only" #paymentInput
+                                    (change)="onPickPaymentFile($event)" />
+
+                                <button type="button"
+                                    class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50"
+                                    (click)="paymentInput.click()">
+                                    <i class="fa-solid fa-image text-gray-500"></i>
+                                    Chọn ảnh
+                                </button>
+
+                                @if (editListingForm.paymentFile) {
+                                <button type="button"
+                                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 active:scale-95"
+                                    (click)="clearPaymentFile(paymentInput)">
+                                    <i class="fa-solid fa-xmark"></i>
+                                    Bỏ chọn
+                                </button>
+                                }
+
+                                @if (paymentEffectiveUrl && !editListingForm.paymentFile) {
+                                <button type="button"
+                                    class="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 shadow-sm hover:bg-red-50"
+                                    (click)="removePaymentImage(paymentInput)">
+                                    <i class="fa-solid fa-trash"></i>
+                                    Xóa ảnh
+                                </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-300/80 px-5 py-4 flex items-center justify-end gap-2">
+            <button type="button"
+                class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+                (click)="closeEditListingDialog()" [disabled]="listingSaving">
+                Hủy
+            </button>
+
+            <button type="button"
+                class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                (click)="saveListingInfo()" [disabled]="listingSaving">
+                Lưu
+            </button>
+        </div>
+    </div>
+</div>
+}

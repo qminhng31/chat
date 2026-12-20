@@ -1,0 +1,432 @@
+<div class="min-h-screen p-6">
+    <div class="mx-auto w-full space-y-4">
+
+        <div class="grid grid-cols-1 gap-4 min-[1450px]:grid-cols-[minmax(0,_1fr)_clamp(320px,_22vw,_380px)]">
+            <!-- Left -->
+            <main class="relative min-w-0 space-y-4">
+                <!-- Success toast -->
+                <app-success-toast #toast></app-success-toast>
+
+                <!-- khi info sidebar bị ẩn -->
+                <div class="-mt-2 flex items-center min-[1450px]:hidden">
+                    <!-- LEFT: Tên nhà -->
+                    <div class="min-w-0 flex-1 pr-3">
+                        <div class="truncate text-base font-bold text-gray-900">
+                            {{ listing?.name || '—' }}
+                        </div>
+                        <div class="text-xs text-gray-500">
+                            ID: {{ listingId }}
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Buttons -->
+                    <div class="shrink-0 flex items-center gap-2">
+                        <button type="button"
+                            class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow hover:bg-gray-50"
+                            (click)="infoOpen = true">
+                            <i class="fa-solid fa-circle-info text-gray-500"></i>
+                            Thông tin nhà
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CALENDAR -->
+                <div class="border border-slate-300 shadow-sm">
+                    <app-listing-calendar [listingId]="listingId">
+                    </app-listing-calendar>
+                </div>
+
+                <!-- 2 BOX dưới calendar -->
+                <section class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+
+                    <!-- BOX 1: BOOKING -->
+                    <div class="bg-white p-5 border border-slate-300 shadow-sm">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                                        <i class="fa-solid fa-calendar-check"></i>
+                                    </div>
+                                    <div class="text-base font-bold text-gray-900">Tạo yêu cầu đặt lịch</div>
+                                </div>
+                            </div>
+
+                            <button type="button"
+                                class="shrink-0 rounded-lg border border-gray-200 shadow-sm bg-white px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+                                (click)="resetBookingForm()" [disabled]="loadingBooking">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                        </div>
+
+                        <form class="mt-4 space-y-3" [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+                            <div>
+                                <label class="text-sm font-semibold text-gray-700">Ngày nhận - trả nhà</label>
+                                <div class="mt-1">
+                                    <app-date-range-picker [listingId]="listingId"
+                                        [from]="bookingForm.get('dateFrom')?.value || null"
+                                        [to]="bookingForm.get('dateTo')?.value || null" [disabled]="loadingBooking"
+                                        (rangeChange)="onBookingRangeChange($event)">
+                                    </app-date-range-picker>
+                                </div>
+                            </div>
+
+                            @if (bookingPriceLoading || bookingTotalPrice !== null || bookingDepositAmount !== null ||
+                            bookingPriceErrorMsg) {
+                            <div class="rounded-2xl border border-gray-200 bg-gray-50/70 p-4">
+                                <div class="text-sm font-bold text-gray-900">
+                                    Tạm tính ({{ bookingNightCount }} đêm)
+                                </div>
+
+                                @if (bookingPriceLoading) {
+                                <div class="mt-2 text-sm text-gray-500">
+                                    Đang tính tổng tiền và khoản cọc
+                                </div>
+                                }
+
+                                @if (!bookingPriceLoading && bookingPriceErrorMsg) {
+                                <div class="mt-2 text-sm text-red-600">
+                                    {{ bookingPriceErrorMsg }}
+                                </div>
+                                }
+
+                                @if (!bookingPriceLoading && !bookingPriceErrorMsg && bookingTotalPrice !== null &&
+                                bookingDepositAmount !== null) {
+                                <div class="mt-3 grid grid-cols-1 gap-2">
+                                    <div
+                                        class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                                        <div class="text-sm font-semibold text-gray-700">Tổng tiền</div>
+                                        <div class="text-sm font-bold text-gray-900">
+                                            {{ formatMoney(bookingTotalPrice) }}đ
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                                        <div class="text-sm font-semibold text-gray-700">
+                                            Khoản cọc ({{ bookingDepositPercent }}%)
+                                        </div>
+                                        <div class="text-sm font-bold text-blue-700">
+                                            {{ formatMoney(bookingDepositAmount) }}đ
+                                        </div>
+                                    </div>
+                                </div>
+                                }
+                            </div>
+                            }
+
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="text-sm font-semibold text-gray-700">Tên khách</label>
+                                    <input type="text" formControlName="guestName" placeholder="Ví dụ: Nguyễn Văn A"
+                                        class="mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-sm px-3 py-2 text-sm outline-none focus:border-gray-400" />
+                                    @if (bookingForm.get('guestName')?.touched && bookingForm.get('guestName')?.invalid)
+                                    {
+                                    <div class="mt-1 text-xs text-red-600">
+                                        Vui lòng nhập tên khách
+                                    </div>
+                                    }
+                                </div>
+
+                                <div>
+                                    <label class="text-sm font-semibold text-gray-700">Số điện thoại khách</label>
+                                    <input type="text" formControlName="guestPhone" placeholder="Ví dụ: 09xxxxxxxx"
+                                        class="mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-sm px-3 py-2 text-sm outline-none focus:border-gray-400" />
+                                    @if (bookingForm.get('guestPhone')?.touched &&
+                                    bookingForm.get('guestPhone')?.invalid) {
+                                    <div class="mt-1 text-xs text-red-600">
+                                        Vui lòng nhập số điện thoại khách
+                                    </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="text-sm font-semibold text-gray-700">Số người</label>
+                                <input type="number" min="1" formControlName="guestCount" placeholder="Ví dụ: 4"
+                                    class="appearance-none no-spinner mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-sm px-3 py-2 text-sm outline-none focus:border-gray-400" />
+                                @if (bookingForm.get('guestCount')?.touched && bookingForm.get('guestCount')?.errors) {
+                                <div class="mt-1 text-xs text-red-600">
+                                    @if (bookingForm.get('guestCount')?.errors?.['required']) {
+                                    <div>Vui lòng nhập số người</div>
+                                    }
+                                    @if (bookingForm.get('guestCount')?.errors?.['min']) {
+                                    <div>Số người phải lớn hơn hoặc bằng 1</div>
+                                    }
+                                    @if (bookingForm.get('guestCount')?.errors?.['max']) {
+                                    <div>
+                                        Số người không được vượt quá sức chứa của nhà
+                                        @if (listing?.capacity) {
+                                        (tối đa {{ listing?.capacity }} người)
+                                        }
+                                    </div>
+                                    }
+                                </div>
+                                }
+                            </div>
+
+                            <div>
+                                <label class="text-sm font-semibold text-gray-700">Ghi chú</label>
+                                <textarea rows="3" formControlName="note" placeholder="Không bắt buộc"
+                                    class="mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-sm px-3 py-2 text-sm outline-none focus:border-gray-400"></textarea>
+                            </div>
+
+                            @if (bookingErrorMsg) {
+                            <div class="rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">
+                                {{ bookingErrorMsg }}
+                            </div>
+                            }
+
+                            <button type="submit"
+                                class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white enabled:hover:bg-blue-700 disabled:opacity-60"
+                                [disabled]="loadingBooking || bookingForm.invalid">
+                                @if (!loadingBooking) {
+                                <i class="fa-solid fa-paper-plane mr-2"></i>
+                                }
+                                @if (loadingBooking) {
+                                <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+                                }
+                                Gửi yêu cầu
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- BOX 2: HOLD -->
+                    <div class="bg-white p-5 border border-slate-300 shadow-sm">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </div>
+                                    <div class="text-base font-bold text-gray-900">Tạo yêu cầu giữ lịch</div>
+                                </div>
+                            </div>
+
+                            <button type="button"
+                                class="shrink-0 rounded-lg border border-gray-200 shadow-sm bg-white px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+                                (click)="resetHoldForm()" [disabled]="loadingHold">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                        </div>
+
+                        <form class="mt-4 space-y-3" [formGroup]="holdForm" (ngSubmit)="submitHold()">
+                            <div>
+                                <label class="text-sm font-semibold text-gray-700">Ngày nhận - trả nhà</label>
+                                <div class="mt-1">
+                                    <app-date-range-picker [listingId]="listingId"
+                                        [from]="holdForm.get('dateFrom')?.value || null"
+                                        [to]="holdForm.get('dateTo')?.value || null" [disabled]="loadingHold"
+                                        (rangeChange)="onHoldRangeChange($event)">
+                                    </app-date-range-picker>
+                                </div>
+                            </div>
+
+                            @if (holdPriceLoading || holdTotalPrice !== null || holdDepositAmount !== null ||
+                            holdPriceErrorMsg) {
+                            <div class="rounded-2xl border border-gray-200 bg-gray-50/70 p-4">
+                                <div class="text-sm font-bold text-gray-900">
+                                    Tạm tính ({{ holdNightCount }} đêm)
+                                </div>
+
+                                @if (holdPriceLoading) {
+                                <div class="mt-2 text-sm text-gray-500">
+                                    Đang tính tổng tiền và khoản cọc
+                                </div>
+                                }
+
+                                @if (!holdPriceLoading && holdPriceErrorMsg) {
+                                <div class="mt-2 text-sm text-red-600">
+                                    {{ holdPriceErrorMsg }}
+                                </div>
+                                }
+
+                                @if (!holdPriceLoading && !holdPriceErrorMsg && holdTotalPrice !== null &&
+                                holdDepositAmount !== null) {
+                                <div class="mt-3 grid grid-cols-1 gap-2">
+                                    <div
+                                        class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                                        <div class="text-sm font-semibold text-gray-700">Tổng tiền</div>
+                                        <div class="text-sm font-bold text-gray-900">
+                                            {{ formatMoney(holdTotalPrice) }}đ
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                                        <div class="text-sm font-semibold text-gray-700">
+                                            Khoản cọc ({{ holdDepositPercent }}%)
+                                        </div>
+                                        <div class="text-sm font-bold text-amber-700">
+                                            {{ formatMoney(holdDepositAmount) }}đ
+                                        </div>
+                                    </div>
+                                </div>
+                                }
+                            </div>
+                            }
+
+                            <div>
+                                <label class="text-sm font-semibold text-gray-700">Ghi chú</label>
+                                <textarea rows="3" formControlName="note" placeholder="Không bắt buộc"
+                                    class="mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-sm px-3 py-2 text-sm outline-none focus:border-gray-400"></textarea>
+                            </div>
+
+                            @if (holdErrorMsg) {
+                            <div class="rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">
+                                {{ holdErrorMsg }}
+                            </div>
+                            }
+
+                            <button type="submit"
+                                class="w-full rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white enabled:hover:bg-amber-700 disabled:opacity-60"
+                                [disabled]="loadingHold || holdForm.invalid">
+                                @if (!loadingHold) {
+                                <i class="fa-solid fa-paper-plane mr-2"></i>
+                                }
+                                @if (loadingHold) {
+                                <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+                                }
+                                Gửi yêu cầu
+                            </button>
+                        </form>
+                    </div>
+
+                </section>
+            </main>
+
+            <!-- Right -->
+            <aside class="hidden min-[1450px]:block">
+                <div class="top-6 space-y-4">
+                    <div class="bg-white p-5 border border-slate-300 shadow-sm">
+                        <app-listing-info [listingId]="listingId" [role]="role" (preview)="openPreview($event)"
+                            (toast)="showSuccess($event)">
+                        </app-listing-info>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Drawer info -->
+    @if (infoOpen) {
+    <div class="fixed inset-0 z-50 min-[1450px]:hidden">
+        <div class="absolute inset-0 bg-black/40"></div>
+
+        <div class="absolute right-0 top-0 flex h-full w-[420px] max-w-[92vw] flex-col bg-white shadow-xl">
+            <div class="flex items-center justify-between bg-slate-300/80 px-3 py-4">
+                <div class="text-base font-bold text-gray-900">Thông tin nhà</div>
+                <button type="button" class="h-8 w-8 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                    (click)="infoOpen = false">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-auto divide-y divide-gray-200 p-4">
+                <app-listing-info [listingId]="listingId" [role]="role" (preview)="openPreview($event)"
+                    (toast)="showSuccess($event)">
+                </app-listing-info>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- PRICE CHANGE DIALOG -->
+    @if (priceChangeDialogOpen && priceChangeData && priceChangeKind) {
+    <div class="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
+        <div class="w-full max-w-xl rounded-2xl bg-white p-5 shadow-xl">
+            <div class="-mx-5 -mt-5 flex items-start justify-between gap-3 rounded-t-2xl bg-slate-300/80 px-5 py-4">
+                <div>
+                    <div class="text-lg font-bold text-gray-900">
+                        Đã có thay đổi
+                    </div>
+                    <div class="mt-1 text-sm text-gray-600">
+                        Giá hoặc khoản cọc hiện tại đã khác so với phần tạm tính, vui lòng kiểm tra lại trước khi tiếp
+                        tục
+                    </div>
+                </div>
+
+                <button type="button"
+                    class="h-9 w-9 shrink-0 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                    (click)="closePriceChangeDialog()"
+                    [disabled]="priceChangeKind === 'BOOKING' ? loadingBooking : loadingHold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 overflow-hidden rounded-2xl border border-gray-200">
+                <div class="grid grid-cols-3 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-700">
+                    <div></div>
+                    <div>Ban đầu</div>
+                    <div>Hiện tại</div>
+                </div>
+
+                <div class="grid grid-cols-3 border-t px-4 py-3 text-sm">
+                    <div class="text-gray-600">Tổng tiền</div>
+                    <div
+                        [ngClass]="priceChangeData.changedFields.totalPrice ? 'text-gray-700 line-through' : 'text-gray-900 font-semibold'">
+                        {{ formatMoney(priceChangeData.input.totalPrice) }}đ
+                    </div>
+                    <div
+                        [ngClass]="priceChangeData.changedFields.totalPrice ? 'font-bold text-red-600' : 'font-semibold text-gray-900'">
+                        {{ formatMoney(priceChangeData.current.totalPrice) }}đ
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 border-t px-4 py-3 text-sm">
+                    <div class="text-gray-600">Mức cọc {{ priceChangeKind === 'BOOKING' ? 'đặt lịch' : 'giữ lịch' }}
+                    </div>
+                    <div
+                        [ngClass]="priceChangeData.changedFields.depositPercent ? 'text-gray-700 line-through' : 'text-gray-900 font-semibold'">
+                        {{ priceChangeData.input.depositPercent }}%
+                    </div>
+                    <div
+                        [ngClass]="priceChangeData.changedFields.depositPercent ? 'font-bold text-red-600' : 'font-semibold text-gray-900'">
+                        {{ priceChangeData.current.depositPercent }}%
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 border-t px-4 py-3 text-sm">
+                    <div class="text-gray-600">Khoản cọc</div>
+                    <div
+                        [ngClass]="priceChangeData.changedFields.depositAmount ? 'text-gray-700 line-through' : 'text-gray-900 font-semibold'">
+                        {{ formatMoney(priceChangeData.input.depositAmount) }}đ
+                    </div>
+                    <div
+                        [ngClass]="priceChangeData.changedFields.depositAmount ? 'font-bold text-red-600' : 'font-semibold text-gray-900'">
+                        {{ formatMoney(priceChangeData.current.depositAmount) }}đ
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 -mx-5 -mb-5 flex items-center justify-end gap-3 rounded-b-2xl bg-slate-300/80 px-5 py-4">
+                <button type="button"
+                    class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                    (click)="closePriceChangeDialog()"
+                    [disabled]="priceChangeKind === 'BOOKING' ? loadingBooking : loadingHold">
+                    Hủy
+                </button>
+
+                <button type="button"
+                    class="inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold text-white disabled:opacity-60"
+                    [ngClass]="priceChangeKind === 'BOOKING'
+                    ? 'bg-blue-600 hover:bg-blue-700'
+                    : 'bg-amber-600 hover:bg-amber-700'" (click)="confirmPriceChanged()"
+                    [disabled]="priceChangeKind === 'BOOKING' ? loadingBooking : loadingHold">
+                    @if (priceChangeKind === 'BOOKING' ? !loadingBooking : !loadingHold) {
+                    <i class="fa-solid fa-check mr-2"></i>
+                    }
+                    @if (priceChangeKind === 'BOOKING' ? loadingBooking : loadingHold) {
+                    <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+                    }
+                    Đồng ý
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- IMG PREVIEW -->
+    <app-img-preview></app-img-preview>
+</div>

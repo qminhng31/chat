@@ -1,0 +1,28 @@
+.x-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 1px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  background-clip: content-box;
+  box-shadow: none;
+  color: var(--ui-ink);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.x-button:hover:enabled {
+  background-color: var(--ui-canvas-warm);
+}
+
+.x-button:disabled {
+  background-color: transparent;
+  color: var(--ui-disabled-ink);
+  cursor: not-allowed;
+}

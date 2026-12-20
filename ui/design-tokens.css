@@ -1,0 +1,41 @@
+/* Shared implementation of the local design.md palette and component scale. */
+:root {
+  --ui-primary: #312d2a;
+  --ui-primary-pressed: #47423e;
+  --ui-on-primary: #ffffff;
+  --ui-brand-mark: #c74634;
+  --ui-ink: #161513;
+  --ui-ink-deep: #211e1c;
+  --ui-canvas: #ffffff;
+  --ui-canvas-soft: #fbf9f8;
+  --ui-canvas-tint: #f5f4f2;
+  --ui-canvas-warm: #f1efed;
+  --ui-hairline: #e4e1dd;
+  --ui-divider: #e9e7e4;
+  --ui-field-border: #d4cfca;
+  --ui-link: #006b8f;
+  --ui-accent-gold: #f0cc71;
+  --ui-accent-gold-soft: #f7e0a1;
+  --ui-band-teal: #d6e5e5;
+  --ui-band-forest: #33553c;
+  --ui-error: #d63b25;
+  --ui-disabled-ink: #aea8a2;
+  --ui-font: 'Oracle Sans', 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ui-font-serif: Georgia, 'Times New Roman', serif;
+  --ui-font-mono: Consolas, 'Liberation Mono', monospace;
+  --ui-radius-button: 4px;
+  --ui-radius-field: 6px;
+  --ui-radius-card: 8px;
+  --ui-radius-tile: 12px;
+  --ui-radius-content: 15px;
+  --ui-space-xs: 10px;
+  --ui-space-sm: 12px;
+  --ui-space-md: 16px;
+  --ui-space-lg: 18px;
+  --ui-space-xl: 20px;
+  --ui-space-xxl: 24px;
+  --ui-space-xxxl: 32px;
+  --ui-space-section: 48px;
+  --ui-space-gutter: 72px;
+  --ui-header-height: 85px;
+}

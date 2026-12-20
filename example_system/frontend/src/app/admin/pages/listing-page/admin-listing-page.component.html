@@ -1,0 +1,140 @@
+<div class="min-h-screen p-6">
+    <div class="mx-auto w-full space-y-4">
+
+        <div class="grid grid-cols-1 gap-4 min-[1450px]:grid-cols-[minmax(0,_1fr)_clamp(320px,_22vw,_380px)]">
+            <!-- Left -->
+            <main class="relative min-w-0 space-y-4">
+                <!-- Success toast -->
+                <app-success-toast #toast></app-success-toast>
+
+                <!-- khi info sidebar bị ẩn -->
+                <div class="-mt-2 flex items-center min-[1450px]:hidden">
+                    <!-- LEFT: Tên nhà -->
+                    <div class="min-w-0 flex-1 pr-3">
+                        <div class="truncate text-base font-bold text-gray-900">
+                            {{ listing?.name || '—' }}
+                        </div>
+                        <div class="text-xs text-gray-500">
+                            ID: {{ listingId }}
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Buttons -->
+                    <div class="shrink-0 flex items-center gap-2">
+                        <!-- Nút giá -->
+                        <button type="button"
+                            class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow hover:bg-gray-50"
+                            (click)="pricingOpen = true">
+                            <i class="fa-solid fa-tag text-gray-500"></i>
+                            Quản lý giá
+                        </button>
+
+                        <!-- Nút info -->
+                        <button type="button"
+                            class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow hover:bg-gray-50"
+                            (click)="infoOpen = true">
+                            <i class="fa-solid fa-circle-info text-gray-500"></i>
+                            Thông tin nhà
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CALENDAR -->
+                <div class="border border-slate-300 shadow-sm">
+                    <app-listing-calendar [listingId]="listingId">
+                    </app-listing-calendar>
+                </div>
+
+                <!-- REQUESTS -->
+                <div class="border border-slate-300 shadow-sm">
+                    <app-listing-requests [listingId]="listingId">
+                    </app-listing-requests>
+                </div>
+
+                <!-- ACTIVITY -->
+                <div #activitySection class="border border-slate-300 shadow-sm">
+                    <app-activity-log [listingId]="listingId" (preview)="openPreview($event)">
+                    </app-activity-log>
+                </div>
+
+                <!-- MEMBERS -->
+                <div class="border border-slate-300 shadow-sm">
+                    <app-listing-members [listingId]="listingId" [role]="role"
+                        [hostUserCode]="listing?.hostUserCode || null" (toast)="showSuccess($event)"
+                        (preview)="openPreview($event)" (openActivity)="openUserActivity($event)"
+                        (membersChanged)="activityLogCmp?.refreshActivity()">
+                    </app-listing-members>
+                </div>
+            </main>
+
+            <!-- Right: chỉ hiện khi đủ rộng cho 3 cột -->
+            <aside class="hidden min-[1450px]:block">
+                <div class="top-6 space-y-4">
+                    <div class="bg-white p-5 border border-slate-300 shadow-sm">
+                        <app-listing-info [listingId]="listingId" [role]="role" (preview)="openPreview($event)"
+                            (toast)="showSuccess($event)" (refreshActivity)="refreshActivity()">
+                        </app-listing-info>
+                    </div>
+
+                    <div class="bg-white border border-slate-300 shadow-sm">
+                        <app-listing-pricing [listingId]="listingId" [role]="role" (toast)="showSuccess($event)"
+                            (pricingChanged)="onPricingChanged()">
+                        </app-listing-pricing>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Drawer info -->
+    @if (infoOpen) {
+    <div class="fixed inset-0 z-50 min-[1450px]:hidden">
+        <div class="absolute inset-0 bg-black/40"></div>
+
+        <div class="absolute right-0 top-0 flex h-full w-[420px] max-w-[92vw] flex-col bg-white shadow-xl">
+            <div class="flex items-center justify-between bg-slate-300/80 px-3 py-4">
+                <div class="text-base font-bold text-gray-900">Thông tin nhà</div>
+                <button type="button" class="h-8 w-8 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                    (click)="infoOpen = false">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-auto divide-y divide-gray-200 p-4">
+                <app-listing-info [listingId]="listingId" [role]="role" (preview)="openPreview($event)"
+                    (toast)="showSuccess($event)" (refreshActivity)="refreshActivity()">
+                </app-listing-info>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Drawer pricing -->
+    @if (pricingOpen) {
+    <div class="fixed inset-0 z-50 min-[1450px]:hidden">
+        <div class="absolute inset-0 bg-black/40"></div>
+
+        <div class="absolute right-0 top-0 flex h-full w-[420px] max-w-[92vw] flex-col bg-white shadow-xl">
+            <div class="flex items-center justify-between bg-slate-300/80 px-4 py-4">
+                <div class="text-lg font-bold text-gray-900">Quản lý giá</div>
+                <button type="button" class="h-8 w-8 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                    (click)="pricingOpen = false">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-auto divide-y divide-gray-200 p-4 pt-0">
+                <app-listing-pricing [listingId]="listingId" [role]="role" [mode]="'drawer'"
+                    (toast)="showSuccess($event)" (pricingChanged)="onPricingChanged()">
+                </app-listing-pricing>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- IMG PREVIEW -->
+    <app-img-preview></app-img-preview>
+
+    <!-- PADDING -->
+    <div class="h-100"></div>
+</div>

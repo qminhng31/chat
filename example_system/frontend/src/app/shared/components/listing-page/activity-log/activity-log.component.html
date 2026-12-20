@@ -1,0 +1,337 @@
+<div class="bg-white p-5 shadow-sm">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="text-lg font-bold text-gray-900">Hành động</div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <!-- refresh -->
+            <button type="button"
+                class="rounded-lg border border-gray-200 shadow-sm bg-white px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+                (click)="refreshActivity()" [disabled]="activityLoading">
+                <i class="fa-solid fa-arrow-rotate-right"
+                    [class.animate-spin]="activityLoading || activityReloading"></i>
+            </button>
+
+            <!-- Toggle show details -->
+            <label
+                class="inline-flex items-center gap-2 rounded-lg border border-gray-200 shadow-sm bg-white px-3 py-2 hover:bg-gray-50 select-none">
+
+                <span class="text-sm text-gray-800 font-semibold">
+                    Hiện chi tiết
+                </span>
+
+                <button type="button"
+                    class="relative h-5 w-9 rounded-full shadow-inner transition-colors duration-200 ease-out"
+                    [ngClass]="activityShowDetails ? 'bg-green-600' : 'bg-gray-300'"
+                    (click)="activityShowDetails = !activityShowDetails; onActivityToggleDetails()">
+
+                    <span
+                        class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 ease-out"
+                        [ngClass]="activityShowDetails ? 'translate-x-4' : 'translate-x-0'">
+                    </span>
+                </button>
+            </label>
+
+            <!-- Page size -->
+            <div class="flex items-center gap-1.5">
+                <div class="text-sm text-gray-500">Hiện</div>
+                <div class="relative">
+                    <select
+                        class="appearance-none w-18 rounded-lg border border-gray-200 shadow-sm bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none hover:bg-gray-50"
+                        [ngModel]="activityPageSize" (ngModelChange)="onActivityChangePageSize($event)">
+                        @for (n of activityPageSizeOptions; track $index) {
+                        <option [ngValue]="n">{{ n }}</option>
+                        }
+                    </select>
+                    <i
+                        class="fa-solid fa-chevron-down pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                </div>
+                <div class="text-sm text-gray-500">dòng/trang</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error -->
+    @if (activityErr) {
+    <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        {{ activityErr }}
+    </div>
+    }
+
+    <!-- Search -->
+    <div class="mt-4 rounded-xl border border-gray-200 bg-gray-50/60 py-4 px-3">
+        <div class="flex flex-col gap-3">
+            <div
+                class="grid grid-cols-1 gap-1.5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.3fr)_auto_auto] lg:items-end">
+
+                <!-- Keyword -->
+                <div class="min-w-0">
+                    <div class="mb-1 flex items-center justify-between">
+                        <div class="text-xs font-semibold text-gray-600">Tìm kiếm</div>
+                    </div>
+
+                    <div class="relative">
+                        <input
+                            class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-10 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                            [(ngModel)]="activityKeyword" (keydown.enter)="submitActivitySearch()"
+                            placeholder="Nhập từ khóa để tìm kiếm" />
+
+                        @if (activityKeyword.trim()) {
+                        <button type="button"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-500"
+                            (mousedown)="$event.preventDefault()" (click)="activityKeyword=''" aria-label="Xoá"
+                            title="Xoá">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Search scope -->
+                <div>
+                    <div class="mb-1 text-xs font-semibold text-gray-600">Phạm vi</div>
+                    <div class="relative w-full">
+                        <select
+                            class="appearance-none w-full rounded-lg border border-gray-200 bg-white px-3 py-2 pr-10 text-sm font-semibold text-gray-800 outline-none shadow-sm hover:bg-gray-50"
+                            [(ngModel)]="activityScope" (ngModelChange)="submitActivitySearch()">
+                            <option [ngValue]="'all'">Tất cả</option>
+                            <option [ngValue]="'actorCode'">Mã người dùng</option>
+                            <option [ngValue]="'actorName'">Họ và tên</option>
+                            <option [ngValue]="'action'">Hành động</option>
+                            <option [ngValue]="'detail'">Chi tiết</option>
+                        </select>
+
+                        <i
+                            class="fa-solid fa-angle-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    </div>
+                </div>
+
+                <!-- Date range -->
+                <div class="relative min-w-0">
+                    <div class="mb-1 text-xs font-semibold text-gray-600">Khoảng thời gian</div>
+
+                    <button type="button"
+                        class="flex w-full items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 text-left text-sm text-gray-800 shadow-sm transition hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                        (click)="toggleActivityDateRange()">
+                        @if (activityDateRangeLabel == "") {
+                        <div class="min-w-0 truncate text-gray-500">
+                            Chọn khoảng thời gian
+                        </div>
+                        } @else {
+                        <div class="min-w-0 truncate">
+                            {{ activityDateRangeLabel }}
+                        </div>
+                        }
+
+                        <div class="flex shrink-0 items-center gap-2">
+                            <i class="fa-solid text-xs text-gray-400 transition-transform duration-200"
+                                [ngClass]="activityShowDateRange ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                        </div>
+                    </button>
+
+                    @if (activityShowDateRange) {
+                    <div
+                        class="absolute left-1/2 z-20 mt-2 -translate-x-1/2 rounded-2xl border border-gray-200 bg-white p-4 shadow-xl w-[340px]">
+
+                        <!-- Close (X) -->
+                        <button type="button"
+                            class="absolute right-1.5 top-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                            (click)="activityShowDateRange = false" aria-label="Đóng">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+
+                        <!-- Content -->
+                        <div class="mt-1 grid grid-cols-1 gap-3 pr-6">
+                            <div>
+                                <div class="mb-1 text-xs font-semibold text-gray-600">Từ ngày</div>
+                                <input type="date"
+                                    class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                                    [(ngModel)]="activityFromDate" />
+                            </div>
+
+                            <div>
+                                <div class="mb-1 text-xs font-semibold text-gray-600">Đến hết ngày</div>
+                                <input type="date"
+                                    class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                                    [(ngModel)]="activityToDate" />
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="mt-4 flex items-center justify-end gap-2">
+                            <button type="button"
+                                class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                                (click)="clearActivityDateRange()">
+                                Xoá ngày
+                            </button>
+
+                            <button type="button"
+                                class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                                (click)="applyActivityDateRange()">
+                                Áp dụng
+                            </button>
+                        </div>
+                    </div>
+                    }
+                </div>
+
+                <!-- Search button -->
+                <button type="button"
+                    class="w-full rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60 lg:w-auto"
+                    (click)="submitActivitySearch()" [disabled]="activityLoading">
+                    Tìm kiếm
+                </button>
+
+                <!-- Clear button -->
+                <button type="button"
+                    class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60 lg:w-auto"
+                    (click)="clearActivityFilters()" [disabled]="activityLoading">
+                    Hủy tìm kiếm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="mt-4 overflow-hidden rounded-sm border-[1.5px] border-gray-300 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="min-w-full border-collapse">
+                <thead class="bg-amber-50">
+                    <tr class="text-left text-sm text-gray-600">
+                        <th class="px-4 py-3 font-semibold">Mã người dùng</th>
+                        <th class="px-4 py-3 font-semibold">Họ và tên</th>
+                        <th class="px-4 py-3 font-semibold">Hành động</th>
+                        <th class="px-4 py-3 font-semibold">Thời gian</th>
+                        @if (!activityShowDetails) {
+                        <th class="px-4 py-3 font-semibold"></th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody class="text-sm">
+                    @if (activityLoading && activity.length === 0) {
+                    <tr>
+                        <td [attr.colspan]="activityShowDetails ? 4 : 5" class="px-4 py-8 text-center text-gray-500">
+                            Đang tải...
+                        </td>
+                    </tr>
+                    } @else if (!activityLoading && activity.length === 0) {
+                    <tr>
+                        <td [attr.colspan]="activityShowDetails ? 4 : 5" class="px-4 py-8 text-center text-gray-500">
+                            Không có hành động nào
+                        </td>
+                    </tr>
+                    } @else {
+                    @for (row of activity; track $index; let i = $index) {
+                    <tr class="align-top border-t-[1.5px] border-gray-300 text-gray-700 transition-colors"
+                        [class.hover:bg-gray-50]="!activityShowDetails" (click)="toggleActivityRowDetail(row, i)">
+                        <td class="px-4 py-3">
+                            <div class="font-semibold">
+                                {{ row.actorUserCode || "—" }}
+                            </div>
+
+                            @if (row.actorRoleOnListing) {
+                            <div class="text-xs text-gray-500">
+                                {{ getActorRoleLabel(row.actorRoleOnListing) }}
+                            </div>
+                            }
+                        </td>
+
+                        <td class="px-4 py-3">
+                            {{ row.actorFullName || "—" }}
+                        </td>
+
+                        <td class="px-4 py-3 font-semibold">
+                            {{ row.actionLabel ?? row.action }}
+                        </td>
+
+                        <td class="px-4 py-3">
+                            {{ row.createdAt | date:'dd/MM/yyyy HH:mm:ss':'+0700' }}
+                        </td>
+
+                        @if (!activityShowDetails) {
+                        <td class="px-4 py-3 text-right align-middle">
+                            <div class="flex items-center justify-end">
+                                <i class="fa-solid fa-angle-down text-base text-gray-400 cursor-pointer transition-transform duration-200"
+                                    [class.rotate-180]="isActivityRowExpanded(row, i)">
+                                </i>
+                            </div>
+                        </td>
+                        }
+                    </tr>
+
+                    @if (activityShowDetails || isActivityRowExpanded(row, i)) {
+                    <tr>
+                        <td [attr.colspan]="activityShowDetails ? 4 : 5" class="px-4 pb-4 text-gray-700">
+                            <div class="rounded-sm border border-gray-200 bg-gray-50 p-4">
+                                @for (line of row.detailLines; track $index) {
+
+                                @if (line.level === 0) {
+                                <div class="mt-2 first:mt-0">
+                                    @if (line.text.includes(':')) {
+                                    <span class="font-semibold">{{ line.text.split(':')[0] }}:</span>
+                                    {{ line.text.split(':').slice(1).join(':') }}
+                                    } @else {
+                                    <span class="font-semibold">{{ line.text }}</span>
+                                    }
+                                </div>
+                                }
+
+                                @if (line.level > 0) {
+                                <div class="mt-1 flex gap-2" [ngStyle]="{ 'padding-left.px': line.level * 16 }">
+                                    <span class="shrink-0 text-gray-400">•</span>
+                                    <div class="whitespace-pre-wrap break-words">{{ line.text }}</div>
+                                </div>
+                                }
+
+                                @if (line.level === -1) {
+                                <div class="mt-2">
+                                    @if (presignedMap[line.text]; as url) {
+                                    <img [src]="url"
+                                        class="ml-8 h-20 w-20 cursor-pointer rounded border border-gray-200 shadow-sm"
+                                        (click)="outputPreview(url)" />
+                                    } @else {
+                                    <div class="ml-8 h-16 w-24 rounded-lg border border-gray-200 bg-gray-50"></div>
+                                    }
+                                </div>
+                                }
+
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-4 flex flex-col gap-3 bg-white sm:flex-row sm:items-center sm:justify-between">
+        <div class="text-sm text-gray-600">
+            Tổng: <span class="font-semibold text-gray-900">{{ activityTotal }}</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button type="button" (click)="goActivityPrev()" [disabled]="activityLoading || activityPage <= 1"
+                class="h-10 rounded-lg border border-gray-300 bg-white pl-2 pr-3 text-sm font-semibold text-gray-700 disabled:opacity-50 hover:bg-gray-50">
+                <i class="fa-solid fa-angle-left"></i>
+                Trước
+            </button>
+
+            <div class="min-w-24 text-center text-sm text-gray-700">
+                Trang {{ activityPage }} / {{ activityTotalPages }}
+            </div>
+
+            <button type="button" (click)="goActivityNext()"
+                [disabled]="activityLoading || activityPage >= activityTotalPages"
+                class="h-10 rounded-lg border border-gray-300 bg-white pl-3 pr-2 text-sm font-semibold text-gray-700 disabled:opacity-50 hover:bg-gray-50">
+                Sau
+                <i class="fa-solid fa-angle-right"></i>
+            </button>
+        </div>
+    </div>
+</div>

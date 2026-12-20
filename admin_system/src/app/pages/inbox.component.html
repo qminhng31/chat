@@ -1,0 +1,103 @@
+@if (error()) { <div class="alert error" role="alert">{{ error() }}</div> }
+@if (syncError()) { <div class="alert error" role="alert">{{ syncError() }}, danh sách sẽ được đồng bộ lại khi có kết nối</div> }
+<section class="inbox" [attr.data-connection]="connection()" [class.mobile-chat]="mobileChat()">
+  <aside class="conversation-panel" aria-label="Danh sách hội thoại">
+    <form class="inbox-search" (ngSubmit)="search()"><app-clearable-field trailing-action><input aria-label="Tìm hội thoại" name="query" [(ngModel)]="query" placeholder="Tên khách hoặc nội dung gần nhất"><button type="submit" class="inbox-search-button" aria-label="Tìm kiếm hội thoại"><i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i></button></app-clearable-field></form>
+    <nav class="inbox-categories" role="tablist" aria-label="Phân loại hội thoại">
+      @for(category of inboxCategories;track category.id){
+        <button type="button" role="tab" [id]="'inbox-tab-'+category.id" [attr.data-view]="category.id" [class.selected]="view===category.id" [attr.aria-selected]="view===category.id" [attr.tabindex]="view===category.id?0:-1" aria-controls="conversation-list" (click)="filter(category.id)" (keydown)="onCategoryKey($event,category.id)">
+          <span class="inbox-category-title"><span class="inbox-category-label">{{category.label}}</span>@if(category.id==='waiting'||category.id==='accepted'||category.id==='bot'){<span class="inbox-category-count">({{counts()[category.id]}})</span>}</span>
+          @if(category.id==='waiting' && counts().waiting>0){<span class="inbox-category-alert" aria-hidden="true"></span>}
+        </button>
+      }
+    </nav>
+    <div #listViewport id="conversation-list" class="conversation-list" role="tabpanel" [attr.aria-labelledby]="'inbox-tab-'+view" (scroll)="loadMoreWhenNearEnd()" [attr.aria-busy]="loading() || loadingMore()">
+      @for (conversation of conversations(); track conversation.id) {
+        <button type="button" class="conversation-item" [attr.data-conversation-id]="conversation.id" [class.selected]="selected()?.id === conversation.id" (click)="select(conversation)"><span class="visitor-avatar">K</span><span class="conversation-text"><span class="conversation-title"><strong>{{ conversation.visitorName }}</strong><span class="badge conversation-status" [attr.data-status]="conversation.status" [attr.data-mode]="conversation.mode">{{ stateLabel(conversation) }}</span></span><span class="conversation-preview"><span class="preview">{{ conversation.lastPreview }}</span><time [attr.datetime]="conversation.lastMessageAt" [attr.title]="conversation.lastMessageAt | date:'HH:mm dd/MM/yyyy':'+0700'">{{ conversation.lastMessageAt | date:conversationTimeFormat(conversation.lastMessageAt):'+0700' }}</time></span></span></button>
+      } @empty { <div class="inbox-empty"><strong>{{emptyTitle()}}</strong></div> }
+      @if(loadingMore()){<div class="list-status" role="status">Đang tải thêm hội thoại…</div>}
+      @if(moreError()){<div class="list-status list-error" role="alert"><span>{{moreError()}}</span><button type="button" (click)="loadMoreConversations()">Thử lại</button></div>}
+      @if(conversations().length && !nextListCursor() && !loading() && !loadingMore()){<div class="list-status">Đã hiển thị tất cả hội thoại</div>}
+      <div #listSentinel class="list-sentinel" aria-hidden="true"></div>
+    </div>
+  </aside>
+  <div class="chat-panel">
+    @if (selected(); as conversation) {
+      <div class="conversation-workspace"><div class="public-chat">
+      <header class="chat-header" [attr.data-status]="conversation.status" [attr.data-mode]="conversation.mode" [attr.aria-label]="'Hội thoại '+conversation.visitorName+' · '+stateLabel(conversation)">
+        <button type="button" class="back-to-list" aria-label="Quay lại danh sách hội thoại" (click)="mobileChat.set(false)">←</button>
+        <span class="visitor-avatar">K</span>
+        <div class="conversation-identity"><strong>{{ conversation.visitorName }}</strong><small>#{{ conversation.id.slice(0,8) }}@if(conversation.assignedName){ · {{ conversation.assignedName }}}</small></div>
+        <div class="workflow-actions" role="group" aria-label="Thao tác hội thoại">
+        @if(conversation.status === 'OPEN'){
+          @if(canReply()){
+            <button type="button" data-target-state="waiting" [disabled]="workflowBusy() || sending() || noteSaving()" (click)="workflow('release')">Trả về hàng đợi</button>
+            <button type="button" data-target-state="bot" [disabled]="workflowBusy() || sending() || noteSaving()" (click)="workflow('return-to-bot')">Trả về chatbot</button>
+            <button type="button" data-target-state="closed" [disabled]="workflowBusy() || sending() || noteSaving()" (click)="workflow('close')">Kết thúc</button>
+          } @else if(!conversation.assignedUserId){
+            <button type="button" class="claim-button" data-target-state="accepted" [disabled]="workflowBusy() || loadingMessages()" (click)="workflow('claim')">Nhận hội thoại</button>
+          } @else if(store.user()?.role === 'ADMIN'){
+            <button type="button" data-target-state="accepted" [disabled]="workflowBusy()" (click)="workflow('claim',true)">Tiếp quản</button>
+          }
+        }
+          @if(!notesOpen()){<button type="button" class="notes-toggle details-toggle" (click)="toggleNotes()" [attr.aria-expanded]="notesOpen()" aria-label="Mở ghi chú và lịch sử trạng thái"><span class="details-toggle-icon" aria-hidden="true"><i class="fa-solid fa-angles-left"></i></span><span>Ghi chú & lịch sử</span></button>}
+        </div>
+      </header>
+      <div #timeline class="message-timeline" role="log" aria-label="Nội dung hội thoại" aria-live="polite">
+        @if (loadingMessages()) { <p class="muted loading-message">Đang tải lịch sử…</p> }
+        @if (hasMore()) { <button type="button" class="older-button" [disabled]="loadingHistory()" (click)="loadOlder()">{{ loadingHistory() ? 'Đang tải…' : 'Tải tin nhắn cũ hơn' }}</button> }
+        @for (message of messages(); track message.id) {
+          <article class="chat-message" [class.mine]="message.senderType !== 'VISITOR'" [class.ai]="message.senderType === 'BOT'" [attr.data-message-id]="message.id"><span class="sender-name">{{ message.senderName }}{{ message.senderType === 'STAFF' ? ' · CSKH' : '' }}</span><div class="message-body chat-markdown" [innerHTML]="message.body | chatMarkdown"></div>@if(message.attachments?.length){<app-chat-media [attachments]="message.attachments || []"/>}<small>{{ message.createdAt | date:'HH:mm dd/MM':'+0700' }}@if (message.senderType === 'STAFF' && message.senderUserId === store.user()?.id) { <span> · Đã gửi</span> }</small></article>
+        }
+        @for (message of pending(); track message.clientMessageId) { <article class="chat-message mine pending"><div class="message-body chat-markdown" [innerHTML]="message.body | chatMarkdown"></div><small>{{ message.status === 'sending' ? 'Đang gửi…' : 'Chưa gửi được' }}</small>@if (message.status === 'failed') { <div class="pending-actions"><button type="button" [disabled]="sending() || !canReply()" (click)="retry(message)">Gửi lại</button><button type="button" [disabled]="sending()" (click)="discard(message.clientMessageId)">Xóa</button></div> }</article> }
+      </div>
+      @if(canReply()){
+      <form class="reply-form" (ngSubmit)="send()"><div class="reply-input"><app-clearable-field multiline><textarea id="reply" name="reply" aria-label="Trả lời khách" [(ngModel)]="draft" (keydown)="keydown($event)" rows="2" maxlength="4000" placeholder="Nhập tin nhắn…" [disabled]="loadingMessages() || !canReply() || workflowBusy()"></textarea></app-clearable-field><button class="send-button" type="submit" [disabled]="sending() || loadingMessages() || !canReply() || workflowBusy() || !draft.trim()" [attr.aria-busy]="sending()" aria-label="Gửi tin nhắn" title="Gửi tin nhắn"><app-send-icon/></button></div><small>Enter để gửi, Shift + Enter để xuống dòng</small></form>
+      }
+      </div>
+      @if(notesOpen()){
+        <aside class="notes-panel" aria-label="Ghi chú và lịch sử trạng thái">
+          <div class="notes-heading">
+            <nav class="details-tabs" role="tablist" aria-label="Thông tin hội thoại">
+              <button type="button" role="tab" id="details-tab-notes" aria-controls="details-notes" [class.selected]="detailsTab()==='notes'" [attr.aria-selected]="detailsTab()==='notes'" [attr.tabindex]="detailsTab()==='notes'?0:-1" (click)="selectDetailsTab('notes')" (keydown)="onDetailsTabKey($event)">Ghi chú</button>
+              <button type="button" role="tab" id="details-tab-status-history" aria-controls="details-status-history" [class.selected]="detailsTab()==='status-history'" [attr.aria-selected]="detailsTab()==='status-history'" [attr.tabindex]="detailsTab()==='status-history'?0:-1" (click)="selectDetailsTab('status-history')" (keydown)="onDetailsTabKey($event)">Lịch sử trạng thái</button>
+            </nav>
+            <button type="button" class="details-toggle" aria-label="Đóng ghi chú và lịch sử" [attr.aria-expanded]="notesOpen()" (click)="closeNotes()"><span class="details-toggle-icon" aria-hidden="true"><i class="fa-solid fa-angles-right"></i></span></button>
+          </div>
+          @if(detailsTab()==='notes'){
+          <div class="details-content" id="details-notes" role="tabpanel" aria-labelledby="details-tab-notes">
+          @if(canReply()){<button type="button" class="older-button" [disabled]="bookingSyncing()" (click)="syncBooking()">{{bookingSyncing()?'Đang đồng bộ…':'Đồng bộ đặt phòng'}}</button>}
+          <div #detailsViewport class="notes-list" role="log" aria-label="Danh sách ghi chú" [attr.data-conversation-id]="conversation.id" data-details-tab="notes" (scroll)="onDetailsScroll()" (wheel)="onDetailsInteraction()" (pointerdown)="onDetailsInteraction()" (keydown)="onDetailsInteraction()">
+            @if(notesMore()){<button type="button" class="older-button" [disabled]="notesLoading()" (click)="loadNotes(true)">Tải ghi chú cũ hơn</button>}
+            @for(note of notes(); track note.id){<article class="internal-note" [attr.data-detail-id]="note.id"><strong>{{note.authorName}}</strong><p>{{note.body}}</p><small>{{note.createdAt | date:'HH:mm dd/MM':'+0700'}}</small></article>}
+            @if(!notes().length){<p class="muted">{{notesLoading() ? 'Đang tải…' : 'Chưa có ghi chú.'}}</p>}
+          </div>
+          @if(noteError()){<div class="note-error" role="alert">{{noteError()}} <button type="button" [disabled]="notesLoading()" (click)="loadNotes()">Tải lại</button></div>}
+          <form class="note-form" (ngSubmit)="saveNote()"><app-clearable-field multiline><textarea id="internal-note" name="internal-note" aria-label="Nội dung ghi chú" [(ngModel)]="noteDraft" (keydown)="noteKeydown($event)" rows="3" maxlength="4000" placeholder="Thêm thông tin cho đội ngũ…" [disabled]="!canAddNote() || noteSaving()"></textarea></app-clearable-field><button type="submit" [disabled]="!canAddNote() || noteSaving() || !noteDraft.trim()">{{noteSaving() ? 'Đang lưu…' : 'Lưu ghi chú'}}</button></form>
+          </div>
+          } @else {
+          <div class="details-content" id="details-status-history" role="tabpanel" aria-labelledby="details-tab-status-history" [attr.aria-busy]="statusHistoryLoading()">
+            <div #detailsViewport class="status-history-list" role="log" aria-label="Lịch sử thay đổi trạng thái" aria-live="polite" [attr.data-conversation-id]="conversation.id" data-details-tab="status-history" (scroll)="onDetailsScroll()" (wheel)="onDetailsInteraction()" (pointerdown)="onDetailsInteraction()" (keydown)="onDetailsInteraction()">
+              @if(statusHistoryMore()){<button type="button" class="older-button" [disabled]="statusHistoryLoading()" (click)="loadStatusHistory(true)">{{statusHistoryLoading()?'Đang tải…':'Tải lịch sử cũ hơn'}}</button>}
+              @for(entry of statusHistory();track entry.id){
+                <article class="status-history-entry" [attr.data-history-id]="entry.id" [attr.data-detail-id]="entry.id">
+                  <strong>{{historyActionLabel(entry)}}</strong>
+                  <div class="history-actor">{{entry.actorName}}<span> · {{entry.actorType==='STAFF'?'Nhân viên':entry.actorType==='VISITOR'?'Khách':entry.actorType==='BOT'?'Chatbot':'Hệ thống'}}</span></div>
+                  <div class="history-transition"><span class="badge conversation-status history-state" [attr.data-status]="entry.previousState.status" [attr.data-mode]="entry.previousState.mode">{{stateLabel(entry.previousState)}}</span><span aria-label="chuyển sang">→</span><span class="badge conversation-status history-state" [attr.data-status]="entry.nextState.status" [attr.data-mode]="entry.nextState.mode">{{stateLabel(entry.nextState)}}</span></div>
+                  @if(entry.previousState.assignedUserId!==entry.nextState.assignedUserId){<p class="history-owner">Phụ trách: {{entry.previousState.assignedName || 'Chưa phân công'}} → {{entry.nextState.assignedName || 'Chưa phân công'}}</p>}
+                  @if(entry.reason){<p class="history-reason">{{entry.reason}}</p>}
+                  <time [attr.datetime]="entry.createdAt">{{entry.createdAt | date:'HH:mm:ss dd/MM/yyyy':'+0700'}}</time>
+                </article>
+              } @empty {
+                @if(!statusHistoryError()){<p class="muted">{{statusHistoryLoading()?'Đang tải lịch sử…':'Chưa có thay đổi trạng thái được ghi nhận.'}}</p>}
+              }
+            </div>
+            @if(statusHistoryError()){<div class="note-error" role="alert">{{statusHistoryError()}} <button type="button" [disabled]="statusHistoryLoading()" (click)="loadStatusHistory()">Tải lại</button></div>}
+          </div>
+          }
+        </aside>
+      }
+      </div>
+    } @else { <div class="select-conversation"><i class="fa-regular fa-comments text-5xl text-primary-pressed" aria-hidden="true"></i><h2>Chọn một hội thoại</h2><p>Chọn khách ở danh sách bên trái để xem lịch sử và trả lời.</p></div> }
+  </div>
+</section>

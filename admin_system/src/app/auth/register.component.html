@@ -1,0 +1,23 @@
+<app-auth-layout title="Tạo tài khoản mới">
+  @if(error()){<div class="alert error mt-2" role="alert">{{error()}}</div>}
+  @if(created();as user){
+    <div class="alert success">Tạo tài khoản thành công.</div><p>Mã người dùng của bạn: <strong class="user-code">{{user.code}}</strong></p><a class="button full" routerLink="/login">Đi tới trang đăng nhập</a>
+  }@else if(verification();as challenge){
+    <div class="mt-4" [formGroup]="form"><label for="user-code" class="text-sm font-medium">Mã người dùng</label><app-clearable-field><input id="user-code" class="auth-input mt-1" formControlName="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ví dụ: 0123"></app-clearable-field><p class="mt-1 text-xs text-ink">Chọn đúng 4 chữ số, có thể bắt đầu bằng 0.</p></div>
+    <app-verification [verification]="challenge" [email]="form.controls.email.value" [phone]="form.controls.phone.value" continueLabel="Tạo tài khoản" (completed)="complete()" (back)="verification.set(null)"/>
+    @if(loading()){<p class="muted" role="status">Đang tạo tài khoản...</p>}
+  }@else{
+    <form class="mt-4 space-y-3" [formGroup]="form" (ngSubmit)="start()">
+      <div><label class="text-sm font-medium" for="user-code">Mã người dùng</label><app-clearable-field><input class="auth-input mt-1" id="user-code" formControlName="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ví dụ: 0123" aria-describedby="user-code-help"></app-clearable-field><p id="user-code-help" class="mt-1 text-xs text-ink">Chọn đúng 4 chữ số và chưa được sử dụng.</p></div>
+      <div><label class="text-sm font-medium" for="full-name">Họ và tên</label><app-clearable-field><input class="auth-input mt-1" id="full-name" formControlName="fullName" autocomplete="name"></app-clearable-field></div>
+      <div><label class="text-sm font-medium">Ngày sinh</label><app-dob-select class="mt-1 block" [value]="form.controls.dob.value" (valueChange)="form.controls.dob.setValue($event)" (incompleteChange)="dobIncomplete.set($event)"/></div>
+      <div><label class="text-sm font-medium" for="gender">Giới tính</label><div class="relative mt-1"><select class="w-full appearance-none rounded-md border border-hairline bg-white px-3 py-2.5 pr-9 text-sm text-ink  transition hover:bg-canvas-soft" id="gender" formControlName="gender"><option value="OTHER">Khác</option><option value="MALE">Nam</option><option value="FEMALE">Nữ</option></select><i class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-primary-pressed" aria-hidden="true"></i></div></div>
+      <div><label class="text-sm font-medium" for="email">Email</label><app-clearable-field><input class="auth-input mt-1" id="email" type="email" formControlName="email" autocomplete="email"></app-clearable-field></div>
+      <div><label class="text-sm font-medium" for="phone">Số điện thoại</label><app-clearable-field><input class="auth-input mt-1" id="phone" type="tel" formControlName="phone" autocomplete="tel"></app-clearable-field></div>
+      <div><label class="text-sm font-medium" for="password">Mật khẩu</label><div class="relative"><app-clearable-field trailing-action><input class="auth-input mt-1 pr-11" id="password" [type]="showPassword()?'text':'password'" formControlName="password" autocomplete="new-password"></app-clearable-field><button type="button" class="absolute inset-y-0 right-3 flex items-center text-ink hover:text-ink" [attr.aria-label]="showPassword()?'Ẩn mật khẩu':'Hiện mật khẩu'" (click)="showPassword.set(!showPassword())"><i class="fa-regular" [class]="showPassword()?'fa-eye-slash':'fa-eye'" aria-hidden="true"></i></button></div></div>
+      <div><label class="text-sm font-medium" for="confirm">Nhập lại mật khẩu</label><div class="relative"><app-clearable-field trailing-action><input class="auth-input mt-1 pr-11" id="confirm" [type]="showConfirm()?'text':'password'" formControlName="confirmPassword" autocomplete="new-password"></app-clearable-field><button type="button" class="absolute inset-y-0 right-3 flex items-center text-ink hover:text-ink" [attr.aria-label]="showConfirm()?'Ẩn nhập lại mật khẩu':'Hiện nhập lại mật khẩu'" (click)="showConfirm.set(!showConfirm())"><i class="fa-regular" [class]="showConfirm()?'fa-eye-slash':'fa-eye'" aria-hidden="true"></i></button></div></div>
+      <button class="w-full rounded-lg py-2 bg-primary text-white disabled:opacity-50" type="submit" [disabled]="loading()">{{loading()?'Đang xử lý...':'Tiếp tục xác minh'}}</button>
+      <div class="mt-4">Đã có tài khoản? <a class="text-link hover:underline" routerLink="/login">Đăng nhập</a></div>
+    </form>
+  }
+</app-auth-layout>

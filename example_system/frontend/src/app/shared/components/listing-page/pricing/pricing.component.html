@@ -1,0 +1,343 @@
+@if (canSetPrice) {
+@if (!isDrawerMode && !isPricingExpanded()) {
+<button type="button" class="w-full p-5 text-left hover:bg-gray-50" (click)="togglePricingExpand()">
+    <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
+            <div class="text-lg font-bold text-gray-900">
+                Quản lý giá
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center">
+            <i class="fa-solid fa-angle-down text-lg text-gray-400 transition-transform duration-200"></i>
+        </div>
+    </div>
+</button>
+} @else if (!isDrawerMode) {
+<div class="flex items-start justify-between gap-3 px-5 pt-5">
+    <div class="min-w-0 flex-1">
+        <div class="text-lg font-bold text-gray-900">
+            Quản lý giá
+        </div>
+    </div>
+
+    <button type="button"
+        class="self-start rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60"
+        (click)="refreshPricing()" [disabled]="pricingLoading">
+        <i class="fa-solid fa-arrow-rotate-right" [class.animate-spin]="pricingLoading"></i>
+    </button>
+</div>
+}
+
+@if (isPricingExpanded()) {
+<div [class.p-5]="!isDrawerMode" [class.px-1]="isDrawerMode" [class.pb-1]="isDrawerMode" [class.pt-4]="isDrawerMode">
+    @if (pricingErr) {
+    <div class="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        {{ pricingErr }}
+    </div>
+    }
+
+    @if (pricingLoading && !pricing) {
+    <div class="text-sm text-gray-500">
+        Đang tải...
+    </div>
+    }
+
+    @if (pricing; as p) {
+
+    <!-- ===== Default weekday prices ===== -->
+    <div class="flex items-center justify-between gap-3">
+        <div class="text-base font-bold text-gray-700">
+            Giá mặc định
+        </div>
+
+        <button type="button"
+            class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+            (click)="openEditDefaultDialog()">
+            <i class="fa-solid fa-pen-to-square mr-1"></i>
+            Sửa
+        </button>
+    </div>
+
+    <div class="mt-3 rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+        <div class="grid grid-cols-1 gap-2">
+            @for (w of weekdayKeys; track $index) {
+            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <div class="text-sm text-gray-700">
+                    {{ weekdayLabel(w) }}
+                </div>
+                <div class="text-sm font-semibold text-gray-800 tabular-nums">
+                    {{ priceText(p.defaultWeekdayPrices?.[w] ?? 0) }}
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+
+    <!-- ===== Seasons ===== -->
+    <div class="mt-6">
+        <div class="flex items-center justify-between">
+            <div class="text-base font-bold text-gray-700">Giá theo mùa</div>
+
+            <button type="button"
+                class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+                (click)="openCreateSeasonDialog()" [disabled]="pricingLoading">
+                <i class="fa-solid fa-plus mr-1"></i>
+                Thêm mùa
+            </button>
+        </div>
+
+        @if (!p.seasons?.length) {
+        <div class="mt-2 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-500">
+            Chưa có mùa nào
+        </div>
+        }
+
+        @if (p.seasons?.length) {
+        <div class="mt-3 space-y-3">
+            @for (s of p.seasons; track s.id) {
+            <div class="rounded-2xl border border-gray-200 bg-white overflow-hidden">
+
+                <button type="button" class="w-full text-left px-4 py-4 hover:bg-gray-50"
+                    (click)="toggleSeasonExpand(s.id)">
+
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-baseline gap-3 break-words">
+                                <span class="text-sm font-bold text-gray-900">
+                                    {{ s.name }}
+                                </span>
+                                <span class="text-xs text-gray-500 font-medium">
+                                    Mã: {{ s.seasonCode }}
+                                </span>
+                            </div>
+
+                            <div class="mt-1 text-xs text-gray-600">
+                                {{ s.startDm }} → {{ s.endDm }}
+                                <span class="ml-1 mr-2 text-gray-300">|</span>
+
+                                @if (s.yearMode === 'ONE_YEAR') {
+                                <span>Năm {{ s.year }}</span>
+                                }
+
+                                @if (s.yearMode === 'FOREVER') {
+                                <span>Mọi năm</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-center">
+                            <i class="fa-solid fa-angle-down text-lg text-gray-400 transition-transform duration-200"
+                                [class.rotate-180]="isSeasonExpanded(s.id)"></i>
+                        </div>
+                    </div>
+                </button>
+
+                @if (isSeasonExpanded(s.id)) {
+                <div class="border-t border-gray-100 px-4 py-4 bg-gray-50/40">
+                    <div class="grid grid-cols-1 gap-2">
+                        @for (w of weekdayKeys; track $index) {
+                        <div
+                            class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2">
+                            <div class="text-sm text-gray-700">
+                                {{ weekdayLabel(w) }}
+                            </div>
+                            <div class="text-sm font-semibold text-gray-800 tabular-nums">
+                                {{ priceText(s.weekdayPrices?.[w] ?? 0) }}
+                            </div>
+                        </div>
+                        }
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap gap-2 justify-end">
+                        <button type="button"
+                            class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+                            (click)="openEditSeasonDialog(s); $event.stopPropagation()">
+                            Sửa
+                        </button>
+
+                        <button type="button"
+                            class="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                            (click)="deleteSeason(s.id); $event.stopPropagation()" [disabled]="pricingSaving">
+                            Xóa
+                        </button>
+                    </div>
+                </div>
+                }
+
+            </div>
+            }
+        </div>
+        }
+    </div>
+    }
+</div>
+@if (!isDrawerMode) {
+<button type="button"
+    class="flex w-full items-center justify-center border-t border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+    (click)="togglePricingExpand()" aria-label="Thu gọn quản lý giá" title="Thu gọn">
+    <i class="fa-solid fa-angle-up text-lg text-gray-400 transition-transform duration-200" aria-hidden="true"></i>
+</button>
+}
+
+<!-- ===== PRICING DIALOGS ===== -->
+@if (dialogMode !== 'NONE') {
+<div class="fixed inset-0 z-[60]">
+    <div class="absolute inset-0 bg-black/40"></div>
+
+    <div
+        class="absolute left-1/2 top-1/2 w-[720px] max-w-[92vw] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white shadow-xl">
+        <div class="flex items-center justify-between rounded-t-2xl bg-slate-300/80 px-4 py-3">
+            <div class="text-base font-bold text-gray-900">
+                @if (dialogMode === 'EDIT_DEFAULT') {
+                <span>Sửa giá mặc định</span>
+                }
+                @if (dialogMode === 'UPSERT_SEASON') {
+                <span>{{ upsertSeasonForm.id ? 'Sửa giá theo mùa' : 'Thêm giá theo mùa' }}</span>
+                }
+            </div>
+
+            <button type="button" class="h-9 w-9 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                (click)="closeDialog()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-4">
+            @if (pricingDialogErr) {
+            <div class="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {{ pricingDialogErr }}
+            </div>
+            }
+
+            <!-- ===== EDIT DEFAULT ===== -->
+            @if (dialogMode === 'EDIT_DEFAULT') {
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                @for (w of weekdayKeys; track $index) {
+                <div class="rounded-xl border border-gray-200 bg-white p-3">
+                    <div class="text-xs font-semibold text-gray-600">{{ weekdayLabel(w) }}</div>
+
+                    <input type="text" autoSelectOnFirstClick numberSeparator inputmode="numeric"
+                        class="appearance-none no-spinner mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                        [(ngModel)]="editDefaultPrices[w]" />
+                </div>
+                }
+            </div>
+
+            <div class="mt-4 -mx-4 -mb-4 flex flex-wrap gap-2 rounded-b-2xl bg-slate-300/80 px-4 py-3">
+                <button type="button"
+                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 hover:bg-blue-700"
+                    (click)="saveDefaultPrices()" [disabled]="pricingSaving">
+                    Lưu
+                </button>
+
+                <button type="button"
+                    class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                    (click)="closeDialog()" [disabled]="pricingSaving">
+                    Hủy
+                </button>
+            </div>
+            }
+
+            <!-- ===== UPSERT SEASON ===== -->
+            @if (dialogMode === 'UPSERT_SEASON') {
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <div class="mb-1 text-xs font-semibold text-gray-600">Tên mùa</div>
+                    <input
+                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                        [(ngModel)]="upsertSeasonForm.name" placeholder="Ví dụ: Tết" />
+                </div>
+
+                <div>
+                    <div class="mb-1 text-xs font-semibold text-gray-600">Từ (ngày/tháng)</div>
+                    <input
+                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                        [(ngModel)]="upsertSeasonForm.startDm" placeholder="Ví dụ: 01/01" />
+                </div>
+
+                <div>
+                    <div class="mb-1 text-xs font-semibold text-gray-600">Đến hết (ngày/tháng)</div>
+                    <input
+                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                        [(ngModel)]="upsertSeasonForm.endDm" placeholder="Ví dụ: 31/01" />
+                </div>
+
+                <div>
+                    <div class="mb-1 text-xs font-semibold text-gray-600">Áp dụng cho</div>
+                    <div class="relative">
+                        <select class="appearance-none w-full rounded-xl border border-gray-200 bg-white
+             px-3 py-2 pr-10 text-sm font-semibold text-gray-800
+             outline-none hover:bg-gray-50" [(ngModel)]="upsertSeasonForm.yearMode"
+                            (ngModelChange)="onYearModeChange()">
+                            <option [ngValue]="'FOREVER'">Mọi năm</option>
+                            <option [ngValue]="'ONE_YEAR'">Một năm</option>
+                        </select>
+                        <i class="fa-solid fa-angle-down pointer-events-none
+             absolute right-3 top-1/2 -translate-y-1/2
+             text-gray-400 text-xs">
+                        </i>
+                    </div>
+                </div>
+
+                @if (upsertSeasonForm.yearMode === 'ONE_YEAR') {
+                <div>
+                    <div class="mb-1 text-xs font-semibold text-gray-600">Năm</div>
+                    <div class="relative">
+                        <select class="appearance-none w-full rounded-xl border border-gray-200 bg-white
+             px-3 py-2 pr-10 text-sm font-semibold text-gray-800
+             outline-none hover:bg-gray-50" [(ngModel)]="upsertSeasonForm.year">
+                            <option [ngValue]="currentYear">
+                                Năm nay ({{ currentYear }})
+                            </option>
+
+                            <option [ngValue]="nextYear">
+                                Năm sau ({{ nextYear }})
+                            </option>
+                        </select>
+
+                        <i class="fa-solid fa-angle-down pointer-events-none
+             absolute right-3 top-1/2 -translate-y-1/2
+             text-gray-400 text-xs">
+                        </i>
+                    </div>
+                </div>
+                }
+            </div>
+
+            <div class="mt-4 rounded-2xl border border-gray-200 bg-gray-50/60 p-4">
+                <div class="text-sm font-bold text-gray-900">Giá</div>
+
+                <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    @for (w of weekdayKeys; track $index) {
+                    <div class="rounded-xl border border-gray-200 bg-white p-3">
+                        <div class="text-xs font-semibold text-gray-600">{{ weekdayLabel(w) }}</div>
+
+                        <input type="text" autoSelectOnFirstClick numberSeparator inputmode="numeric"
+                            class="appearance-none no-spinner mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none shadow-sm hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                            [(ngModel)]="upsertSeasonForm.weekdayPrices[w]" />
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="mt-4 -mx-4 -mb-4 flex flex-wrap gap-2 rounded-b-2xl bg-slate-300/80 px-4 py-3">
+                <button type="button"
+                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 hover:bg-blue-700"
+                    (click)="saveSeason()" [disabled]="pricingSaving">
+                    Lưu
+                </button>
+
+                <button type="button"
+                    class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                    (click)="closeDialog()" [disabled]="pricingSaving">
+                    Hủy
+                </button>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+}
+}
+}

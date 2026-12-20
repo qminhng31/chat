@@ -1,0 +1,12 @@
+{
+  "name": "hostami-payment-callback-example",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "receiver": "node docs/examples/payment-callback-receiver.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.20.0"
+  }
+}

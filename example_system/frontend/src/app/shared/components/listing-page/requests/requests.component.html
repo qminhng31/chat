@@ -1,0 +1,325 @@
+<div class="bg-white p-5 shadow-sm">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="text-lg font-bold text-gray-900">Yêu cầu</div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <!-- refresh -->
+            <button type="button"
+                class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60"
+                (click)="refreshRequests()" [disabled]="loading">
+                <i class="fa-solid fa-arrow-rotate-right" [class.animate-spin]="loading || reloading"></i>
+            </button>
+
+            <!-- Toggle show details -->
+            <label
+                class="inline-flex select-none items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-sm hover:bg-gray-50">
+
+                <span class="text-sm font-semibold text-gray-800">
+                    Hiện chi tiết
+                </span>
+
+                <button type="button"
+                    class="relative h-5 w-9 rounded-full shadow-inner transition-colors duration-200 ease-out"
+                    [ngClass]="showDetails ? 'bg-green-600' : 'bg-gray-300'"
+                    (click)="showDetails = !showDetails; onToggleDetails()">
+
+                    <span
+                        class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 ease-out"
+                        [ngClass]="showDetails ? 'translate-x-4' : 'translate-x-0'">
+                    </span>
+                </button>
+            </label>
+
+            <!-- Page size -->
+            <div class="flex items-center gap-1.5">
+                <div class="text-sm text-gray-500">Hiện</div>
+
+                <div class="relative">
+                    <select
+                        class="w-20 appearance-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm outline-none hover:bg-gray-50"
+                        [ngModel]="limit" (ngModelChange)="onLimitChange($event)">
+                        @for (n of pageSizeOptions; track $index) {
+                        <option [ngValue]="n">{{ n }}</option>
+                        }
+                    </select>
+
+                    <i
+                        class="fa-solid fa-chevron-down pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                </div>
+
+                <div class="text-sm text-gray-500">dòng/trang</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="mt-4 rounded-xl border border-gray-200 bg-gray-50/60 py-4 px-3">
+        <div class="flex flex-col gap-3">
+            <div
+                class="grid grid-cols-1 gap-1.5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1.3fr)_auto_auto] lg:items-end">
+
+                <!-- Keyword -->
+                <div class="min-w-0">
+                    <div class="mb-1 flex items-center justify-between">
+                        <div class="text-xs font-semibold text-gray-600">Tìm kiếm</div>
+                    </div>
+
+                    <div class="relative">
+                        <input
+                            class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-10 text-sm shadow-sm outline-none hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                            [(ngModel)]="keyword" (keydown.enter)="applyFilters()"
+                            placeholder="Nhập từ khóa để tìm kiếm" />
+
+                        @if (keyword.trim()) {
+                        <button type="button"
+                            class="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-500"
+                            (mousedown)="$event.preventDefault()" (click)="keyword = ''" aria-label="Xoá" title="Xoá">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Type -->
+                <div>
+                    <div class="mb-1 text-xs font-semibold text-gray-600">Loại yêu cầu</div>
+
+                    <div class="relative w-full">
+                        <select
+                            class="w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 py-2 pr-10 text-sm font-semibold text-gray-800 shadow-sm outline-none hover:bg-gray-50"
+                            [(ngModel)]="typeFilter" (ngModelChange)="applyFilters()">
+                            @for (opt of visibleTypeOptions; track opt.value) {
+                            <option [ngValue]="opt.value">{{ opt.label }}</option>
+                            }
+                        </select>
+
+                        <i
+                            class="fa-solid fa-angle-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div>
+                    <div class="mb-1 text-xs font-semibold text-gray-600">Trạng thái</div>
+
+                    <div class="relative w-full">
+                        <select
+                            class="w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 py-2 pr-10 text-sm font-semibold text-gray-800 shadow-sm outline-none hover:bg-gray-50"
+                            [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="PENDING">Chờ xử lý</option>
+                            <option value="APPROVED">Đã duyệt</option>
+                            <option value="REJECTED">Đã từ chối</option>
+                            <option value="CANCELLED">Đã hủy</option>
+                            <option value="EXPIRED">Hết hạn</option>
+                        </select>
+
+                        <i
+                            class="fa-solid fa-angle-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Search button -->
+                <button type="button"
+                    class="w-full rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60 lg:w-auto"
+                    (click)="applyFilters()" [disabled]="loading">
+                    Tìm kiếm
+                </button>
+
+                <!-- Clear button -->
+                <button type="button"
+                    class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60 lg:w-auto"
+                    (click)="clearFilters()" [disabled]="loading">
+                    Hủy tìm kiếm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (err) {
+    <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        {{ err }}
+    </div>
+    }
+
+    <div class="mt-4 overflow-hidden rounded-sm border-[1.5px] border-gray-300 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="min-w-full border-collapse">
+                <thead class="bg-indigo-50">
+                    <tr class="text-left text-sm text-gray-600">
+                        <th class="px-4 py-3 font-semibold">ID</th>
+                        <th class="px-4 py-3 font-semibold">Loại</th>
+                        <th class="px-4 py-3 font-semibold">Thời gian</th>
+                        <th class="px-4 py-3 font-semibold">Người yêu cầu</th>
+                        <th class="px-4 py-3 font-semibold">Trạng thái</th>
+                        <th class="px-4 py-3 font-semibold">Tạo lúc</th>
+                        <th class="px-4 py-3 font-semibold">Hết hạn trong</th>
+                        @if (!showDetails) {
+                        <th class="px-4 py-3 font-semibold"></th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody class="text-sm">
+                    @if (loading) {
+                    <tr>
+                        <td [attr.colspan]="showDetails ? 7 : 8" class="px-4 py-8 text-center text-gray-500">
+                            Đang tải...
+                        </td>
+                    </tr>
+                    } @else if (!items.length) {
+                    <tr>
+                        <td [attr.colspan]="showDetails ? 7 : 8" class="px-4 py-8 text-center text-gray-500">
+                            Không có yêu cầu nào
+                        </td>
+                    </tr>
+                    } @else {
+                    @for (item of items; track trackByRequestId($index, item)) {
+                    <tr class="align-top border-t-[1.5px] border-gray-300 text-gray-700 transition-colors"
+                        [class.hover:bg-gray-50]="!showDetails" (click)="toggleRowDetail(item)">
+
+                        <td class="px-4 py-3 font-semibold">
+                            {{ item.id }}
+                        </td>
+
+                        <td class="px-4 py-3 font-semibold">
+                            {{ getRequestTypeLabel(item.requestType) }}
+                        </td>
+
+                        <td class="px-4 py-3">
+                            <div>{{ formatYmd(item.dateFrom) }}</div>
+                            <div>đến {{ formatYmd(item.dateTo) }}</div>
+                        </td>
+
+                        <td class="px-4 py-3">
+                            <div>{{ item.agentFullName }}</div>
+                            <div class="text-xs text-gray-500">{{ item.agentUserCode || "—" }}</div>
+                        </td>
+
+                        <td class="px-4 py-3">
+                            <span
+                                class="inline-flex min-w-0 items-center justify-center rounded-full border px-2.5 py-1 text-center text-xs font-semibold"
+                                [ngClass]="getStatusClass(item.status)">
+                                {{ getStatusLabel(item.status) }}
+                            </span>
+                        </td>
+
+                        <td class="px-4 py-3">
+                            {{ item.createdAt ? (item.createdAt | date:'dd/MM/yyyy HH:mm') : "—" }}
+                        </td>
+
+                        <td class="px-4 py-3">
+                            {{ item.remainingTimeLabel }}
+                        </td>
+
+                        @if (!showDetails) {
+                        <td class="px-4 py-3 text-right align-middle">
+                            <div class="flex items-center justify-end">
+                                <i class="fa-solid fa-angle-down text-base text-gray-400 cursor-pointer transition-transform duration-200"
+                                    [class.rotate-180]="isExpanded(item.id)">
+                                </i>
+                            </div>
+                        </td>
+                        }
+                    </tr>
+
+                    @if (showDetails || isExpanded(item.id)) {
+                    <tr>
+                        <td [attr.colspan]="showDetails ? 7 : 8" class="px-4 pb-4 text-gray-700">
+                            <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                                <div class="rounded-sm border border-gray-200 bg-gray-50 overflow-hidden">
+                                    <div
+                                        class="mb-1 p-3 pb-2 bg-indigo-50 border-b border-indigo-100 text-xs text-gray-800 font-semibold">
+                                        THÔNG TIN KHÁCH
+                                    </div>
+                                    <div class="p-3 pt-2 space-y-1 text-sm">
+                                        <div>Tên khách: {{ item.guestName || "—" }}</div>
+                                        <div>SĐT khách: {{ item.guestPhone || "—" }}</div>
+                                        <div>Số người: {{ item.guestCount ?? "—" }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="rounded-sm border border-gray-200 bg-gray-50 overflow-hidden">
+                                    <div
+                                        class="mb-1 p-3 pb-2 bg-indigo-50 border-b border-indigo-100 text-xs text-gray-800 font-semibold">
+                                        THÔNG TIN TIỀN
+                                    </div>
+                                    <div class="p-3 pt-2 space-y-1 text-sm">
+                                        <div>Tổng tiền: {{ item.totalPrice ?? 0 | number }}</div>
+                                        <div>Tiền cọc: {{ item.depositAmount ?? 0 | number }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="rounded-sm border border-gray-200 bg-gray-50 overflow-hidden">
+                                    <div
+                                        class="mb-1 p-3 pb-2 bg-indigo-50 border-b border-indigo-100 text-xs text-gray-800 font-semibold">
+                                        THÔNG TIN XỬ LÝ
+                                    </div>
+                                    <div class="p-3 pt-2 space-y-1 text-sm">
+                                        <div>Mã người xử lý: {{ item.reviewedByUserCode || "—" }}</div>
+                                        <div>Họ tên người xử lý: {{ item.reviewerFullName || "—" }}</div>
+                                        <div>
+                                            Xử lý lúc:
+                                            {{ item.reviewedAt ? (item.reviewedAt | date:'dd/MM/yyyy HH:mm') : "—" }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="md:col-span-2 xl:col-span-3 grid gap-3 md:grid-cols-2">
+
+                                    <div class="rounded-sm border border-gray-200 bg-gray-50 overflow-hidden">
+                                        <div
+                                            class="mb-1 p-3 pb-2 bg-indigo-50 border-b border-indigo-100 text-xs text-gray-800 font-semibold">
+                                            GHI CHÚ YÊU CẦU
+                                        </div>
+                                        <div class="p-3 pt-2 whitespace-pre-wrap text-sm text-gray-700">
+                                            <ng-container>{{ item.note || "—" }}</ng-container>
+                                        </div>
+                                    </div>
+
+                                    <div class="rounded-sm border border-gray-200 bg-gray-50 overflow-hidden">
+                                        <div
+                                            class="mb-1 p-3 pb-2 bg-indigo-50 border-b border-indigo-100 text-xs text-gray-800 font-semibold">
+                                            GHI CHÚ XỬ LÝ
+                                        </div>
+                                        <div class="p-3 pt-2 whitespace-pre-wrap text-sm text-gray-700">
+                                            <ng-container>{{ item.reviewNote || "—" }}</ng-container>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-4 flex flex-col gap-3 bg-white sm:flex-row sm:items-center sm:justify-between">
+        <div class="text-sm text-gray-600">
+            Tổng: <span class="font-semibold text-gray-900">{{ total }}</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button type="button" (click)="prevPage()" [disabled]="page <= 1 || loading"
+                class="h-10 rounded-lg border border-gray-300 bg-white pl-2 pr-3 text-sm font-semibold text-gray-700 disabled:opacity-50 hover:bg-gray-50">
+                <i class="fa-solid fa-angle-left"></i>
+                Trước
+            </button>
+
+            <div class="min-w-24 text-center text-sm text-gray-700">
+                Trang {{ page }} / {{ totalPages }}
+            </div>
+
+            <button type="button" (click)="nextPage()" [disabled]="page >= totalPages || loading"
+                class="h-10 rounded-lg border border-gray-300 bg-white pl-3 pr-2 text-sm font-semibold text-gray-700 disabled:opacity-50 hover:bg-gray-50">
+                Sau
+                <i class="fa-solid fa-angle-right"></i>
+            </button>
+        </div>
+    </div>
+</div>

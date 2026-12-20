@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.angular/
+coverage/
+.env
+.evn
+.evn.*
+.env.*
+!.env.example
+!.env.production.example
+*.log
+.DS_Store
+playwright-report/
+test-results/

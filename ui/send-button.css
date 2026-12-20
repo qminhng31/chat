@@ -1,0 +1,26 @@
+.send-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--ui-primary);
+  border-radius: var(--ui-radius-button);
+  background: var(--ui-canvas-soft);
+  color: var(--ui-primary);
+  line-height: 1;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.send-button:hover:enabled {
+  border-color: var(--ui-primary-pressed);
+  color: var(--ui-primary-pressed);
+}
+
+.send-button:disabled {
+  border-color: var(--ui-hairline);
+  background: var(--ui-canvas-soft);
+  color: var(--ui-disabled-ink);
+}

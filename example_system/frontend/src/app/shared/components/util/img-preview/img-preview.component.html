@@ -1,0 +1,16 @@
+@if (openState) {
+<div class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70" (click)="close()">
+
+    <div class="relative max-h-[90vh] max-w-[90vw]" (click)="$event.stopPropagation()">
+        <button type="button"
+            class="absolute -top-3 -right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow hover:bg-gray-100"
+            (click)="close()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        @if (url) {
+        <img [src]="url" class="max-h-[90vh] max-w-[90vw] rounded-lg object-contain bg-white" />
+        }
+    </div>
+</div>
+}

@@ -1,0 +1,126 @@
+<div class="h-screen w-screen overflow-hidden bg-slate-200 flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-32 h-full shrink-0 border-r border-slate-200 bg-slate-800">
+        <div class="mt-3 flex h-full flex-col">
+
+            <!-- Logo -->
+            <div class="flex justify-center">
+                <div class="rounded-lg pl-1 pr-1.5 py-0.5 border border-gray-200 bg-gray-100 shadow">
+                    <img src="/logo/hostami-logo.png" class="h-6 w-auto" />
+                </div>
+            </div>
+
+            <!-- Nav -->
+            <nav class="mt-16 text-center divide-y divide-slate-700 border-y border-slate-700">
+                @for (item of nav; track $index) {
+                <a [routerLink]="item.to" routerLinkActive #rla="routerLinkActive"
+                    [routerLinkActiveOptions]="{ exact: false }"
+                    class="h-10 flex flex-1 flex-col justify-center items-start pl-1 text-sm block text-slate-200 transition"
+                    [ngClass]="{
+                        'bg-indigo-500 text-white font-semibold': rla.isActive,
+                        'hover:bg-slate-700': !rla.isActive
+                    }">
+
+                    <div>
+                        @if (item.icon) {
+                        <i [class]="item.icon" [ngClass]="rla.isActive ? 'text-white' : 'text-slate-400'"></i>
+                        }
+                        {{ item.label }}
+                    </div>
+                </a>
+                }
+            </nav>
+        </div>
+    </aside>
+
+    <!-- RIGHT AREA -->
+    <section class="min-w-0 min-h-0 flex-1 h-full flex flex-col">
+        <app-success-toast #toast></app-success-toast>
+
+        <!-- TOP BAR -->
+        <header class="top-0 z-40 h-14 border-b border-slate-400/80 shadow-sm bg-slate-300/60 backdrop-blur">
+            <div class="grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center px-5 gap-3">
+
+                <!-- LEFT -->
+                <div class="flex items-center gap-2">
+                    <button type="button" (click)="goBack()" [disabled]="!canGoBack"
+                        class="inline-flex h-9 w-9 text-lg items-center justify-center rounded-full transition"
+                        [ngClass]="canGoBack ? 'hover:bg-slate-300 text-slate-700' : 'text-slate-400'">
+                        <i class="fa-solid fa-angle-left"></i>
+                    </button>
+
+                    <button type="button" (click)="goForward()" [disabled]="!canGoForward"
+                        class="inline-flex h-9 w-9 text-lg items-center justify-center rounded-full transition"
+                        [ngClass]="canGoForward ? 'hover:bg-slate-300 text-slate-700' : 'text-slate-400'">
+                        <i class="fa-solid fa-angle-right"></i>
+                    </button>
+                </div>
+
+                <!-- CENTER -->
+                <div class="min-w-0 flex justify-center">
+                    <div class="truncate text-xl font-semibold text-slate-900">
+                        {{ title }}
+                    </div>
+                </div>
+
+                <!-- RIGHT -->
+                <div class="flex items-center gap-4 divide-x divide-slate-400">
+                    <!-- clock -->
+                    <div class="flex h-9 w-55 items-center gap-2 font-semibold text-slate-800 tabular-nums">
+                        <i class="fa-regular fa-clock text-slate-600"></i>
+                        <span>{{ vnTime }}</span>
+                    </div>
+
+                    <div class="flex">
+                        <!-- notification -->
+                        <div class="flex items-center justify-center">
+                            <button type="button"
+                                class="flex h-9 w-9 items-center justify-center rounded-full hover:bg-slate-300">
+                                <i class="fa-regular fa-bell text-xl text-slate-700"></i>
+                            </button>
+                        </div>
+
+                        <!-- USER -->
+                        <div class="ml-2 -mr-3">
+                            <app-profile [user]="profileUser" (openAvatarDialog)="openAvatarDialog()"
+                                (editProfile)="onEditProfileClick()" (changePassword)="onChangePasswordClick()"
+                                (loginDevices)="onLoginDevicesClick()"
+                                (logout)="onLogoutClick()">
+                            </app-profile>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="flex-1 min-h-0 bg-slate-200/60 overflow-y-auto overscroll-contain">
+            <router-outlet></router-outlet>
+        </main>
+
+        @if (avatarDialogOpen) {
+        <app-avatar-dialog [avatarUrl]="effectiveUser?.avatarUrl ?? null" [saving]="isSavingAvatar"
+            [submitError]="avatarSaveError" (close)="closeAvatarDialog()" (save)="confirmAvatar($event)"
+            (preview)="openPreview($event)">
+        </app-avatar-dialog>
+        }
+
+        @if (profileDialogOpen) {
+        <app-profile-info-dialog [user]="effectiveUser" [saving]="isSavingProfile" [submitError]="profileSaveError"
+            (close)="closeProfileDialog()" (save)="saveProfile($event)">
+        </app-profile-info-dialog>
+        }
+
+        @if (changePasswordDialogOpen) {
+        <app-change-password-dialog [saving]="isChangingPassword" [submitError]="changePasswordError"
+            [submitErrors]="changePasswordErrors" (close)="closeChangePasswordDialog()"
+            (save)="saveChangePassword($event)">
+        </app-change-password-dialog>
+        }
+
+        <app-img-preview></app-img-preview>
+    </section>
+
+</div>

@@ -1,0 +1,20 @@
+[Unit]
+Description=Accom Chat API and workers
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=chat
+Group=chat
+WorkingDirectory=/var/www/chat/backend
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /var/www/chat/backend/dist/server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+UMask=0027
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,41 @@
+{
+  "name": "@chat/backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "db:setup": "node scripts/setup-db.cjs",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "pms:check": "tsx scripts/check-pms.ts",
+    "rules:import": "node scripts/import-rules.mjs",
+    "rules:check": "node scripts/import-rules.mjs --check",
+    "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts"
+  },
+  "dependencies": {
+    "bcrypt": "6.0.0",
+    "cookie-parser": "1.4.7",
+    "dotenv": "17.2.3",
+    "express": "5.2.1",
+    "jsonwebtoken": "9.0.3",
+    "knex": "3.1.0",
+    "pg": "8.20.0",
+    "pino": "10.1.0",
+    "pino-http": "11.0.0",
+    "ua-parser-js": "2.0.9",
+    "zod": "4.3.5"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "6.0.0",
+    "@types/cookie-parser": "1.4.10",
+    "@types/express": "5.0.6",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/node": "25.0.3",
+    "@types/supertest": "6.0.3",
+    "supertest": "7.2.2",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

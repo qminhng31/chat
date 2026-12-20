@@ -1,0 +1,62 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow p-6">
+        <h1 class="text-2xl font-bold">Đăng nhập</h1>
+
+        <form class="mt-4 space-y-3" [formGroup]="form" (ngSubmit)="submit()">
+            <div>
+                <input formControlName="identifier" placeholder="Mã người dùng / số điện thoại / email"
+                    class="mt-1 w-full rounded-xl border border-gray-200 shadow-sm px-3 py-2 transition hover:bg-gray-50" />
+
+                @if (formSubmitted && form.controls.identifier.errors) {
+                <div class="mt-1 text-red-600 text-sm">
+                    {{
+                    form.controls.identifier.errors['backend']
+                    || 'Vui lòng nhập mã người dùng / số điện thoại / email'
+                    }}
+                </div>
+                }
+            </div>
+
+            <div>
+                <div class="relative">
+                    <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Mật khẩu"
+                        class="mt-1 w-full rounded-xl border border-gray-200 shadow-sm px-3 py-2 transition hover:bg-gray-50" />
+
+                    <button type="button"
+                        class="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-black"
+                        (click)="showPassword = !showPassword" tabindex="-1">
+                        <i class="fa-regular" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'">
+                        </i>
+                    </button>
+                </div>
+
+                @if (formSubmitted && form.controls.password.errors) {
+                <div class="mt-1 text-red-600 text-sm">
+                    {{
+                    form.controls.password.errors['backend']
+                    || 'Vui lòng nhập mật khẩu'
+                    }}
+                </div>
+                }
+
+                <div class="mt-2 text-right">
+                    <a routerLink="/forgot-password" class="text-cyan-600 hover:underline">
+                        Quên mật khẩu?
+                    </a>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full rounded-lg py-2 bg-black text-white disabled:opacity-50"
+                [disabled]="loading">
+                {{ loading ? 'Đang xử lý...' : 'Đăng nhập' }}
+            </button>
+        </form>
+
+        <div class="mt-4">
+            Chưa có tài khoản?
+            <a class="text-cyan-600 hover:underline" routerLink="/register">
+                Tạo tài khoản mới
+            </a>
+        </div>
+    </div>
+</div>

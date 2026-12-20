@@ -1,0 +1,26 @@
+<main>
+  <section class="chat-window" [attr.data-connection]="connection()" [attr.data-mode]="conversation()?.mode" [attr.data-status]="conversation()?.status" aria-label="Hội thoại khách hàng">
+    <header><strong>{{chatbotSettings().name}}</strong></header>
+    <div #timeline class="chat-content" role="log" aria-label="Lịch sử tin nhắn" aria-live="polite">
+      @if (hasMore()) { <button class="history-button" type="button" [disabled]="loadingHistory()" (click)="loadOlder()">{{ loadingHistory() ? 'Đang tải…' : 'Tải tin nhắn cũ hơn' }}</button> }
+      @if (!messages().length && !pending().length && !initializing() && !trialUnavailable()) {
+        <div class="intro"><p>{{chatbotSettings().greeting}}</p></div>
+        @if(chatbotSettings().suggestedQuestions.length){<div class="suggested-questions">@for(question of chatbotSettings().suggestedQuestions;track $index){<button type="button" [disabled]="sending() || expired() || closed()" (click)="chooseQuestion(question)">{{question}}</button>}</div>}
+      }
+      @for (message of messages(); track message.id) {
+        <article class="message" [class.mine]="message.senderType === 'VISITOR'" [attr.data-message-id]="message.id">
+          <div class="bubble chat-markdown" [innerHTML]="message.body | chatMarkdown"></div>
+          @if(message.attachments?.length){<app-chat-media [attachments]="message.attachments || []"/>}
+        </article>
+      }
+      @for (message of pending(); track message.clientMessageId) { <article class="message mine pending"><div class="bubble chat-markdown" [innerHTML]="message.body | chatMarkdown"></div><small>{{ message.status === 'sending' ? 'Đang gửi…' : 'Chưa gửi được' }}</small>@if (message.status === 'failed') { <div class="retry-actions"><button type="button" [disabled]="sending() || expired() || closed()" (click)="retry(message)">Gửi lại</button><button type="button" [disabled]="sending()" (click)="discard(message.clientMessageId)">Xóa</button></div> }</article> }
+      @if(conversation()?.botPending && !closed() && !expired() && conversation()?.mode === 'BOT'){
+        <div class="message typing-indicator" role="status"><span class="sr-only">Đang trả lời…</span><div class="bubble typing-bubble" aria-hidden="true"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>
+      }
+    </div>
+    @if (error()) { <div class="chat-error" role="alert">{{ error() }} @if (!expired()) { <button type="button" [disabled]="initializing()" (click)="initialize()">Thử kết nối lại</button> }</div> }
+    @if (storageWarning()) { <div class="storage-note">Trình duyệt không lưu được phiên chat; tải lại trang có thể tạo hội thoại mới</div> }
+    @if ((expired() || closed()) && !trialUnavailable()) { <div class="expired"><button type="button" [disabled]="initializing() || sending()" (click)="newConversation()">Bắt đầu hội thoại mới</button></div> }
+    <form (ngSubmit)="send()"><label class="sr-only" for="message">Tin nhắn</label><app-clearable-field multiline><textarea id="message" name="message" placeholder="Nhập tin nhắn…" [(ngModel)]="draft" (keydown)="keydown($event)" maxlength="4000" rows="2" [disabled]="initializing() || expired() || trialUnavailable() || closed()"></textarea></app-clearable-field><button type="submit" class="send-button" [disabled]="initializing() || sending() || expired() || trialUnavailable() || closed() || !draft.trim()" [attr.aria-busy]="sending()" aria-label="Gửi tin nhắn" title="Gửi tin nhắn"><app-send-icon/></button></form>
+  </section>
+</main>

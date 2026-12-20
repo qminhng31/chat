@@ -1,0 +1,78 @@
+<div class="settings-page">
+  <nav class="config-tabs" role="tablist" aria-label="Các phần cấu hình chatbot" (keydown)="onTabKey($event)">
+    @for(item of configTabs;track item.id){<button type="button" role="tab" [id]="'config-tab-'+item.id" [attr.aria-controls]="'config-panel-'+item.id" [attr.aria-selected]="mainTab()===item.id" [attr.tabindex]="mainTab()===item.id?0:-1" [class.selected]="mainTab()===item.id" (click)="selectTab(item.id)">{{item.label}}</button>}
+  </nav>
+  <div class="settings-content" role="tabpanel" [id]="'config-panel-'+mainTab()" [attr.aria-labelledby]="'config-tab-'+mainTab()">
+    @if(tab()!=='trials'){
+    @if(saved()?.trial;as trial){
+      <section class="trial-info" aria-label="Thông tin phiên chạy thử">
+        <header class="trial-info-heading"><div><span class="trial-info-label">Thông tin phiên</span><div class="trial-info-title"><h2>{{trial.name}}</h2><span class="trial-info-status">{{trial.status==='ACTIVE'?'Đang mở':'Đã đóng'}}</span></div></div><button class="button" type="button" [disabled]="!saved()||applying()||saving()||isDirty()||!!documentsEditor?.hasUnsaved()||!!documentsEditor?.busy()" (click)="apply()">{{applying()?'Đang áp dụng…':'Áp dụng cấu hình'}}</button></header>
+        <dl class="trial-info-details">
+          <div><dt>Người tạo</dt><dd>{{trial.createdBy}}</dd></div>
+          <div><dt>Thời điểm tạo</dt><dd>{{trial.createdAt|date:'HH:mm dd/MM/yyyy':'+0700'}}</dd></div>
+          <div><dt>Hoạt động gần nhất</dt><dd>{{trial.lastActivityAt|date:'HH:mm dd/MM/yyyy':'+0700'}}</dd></div>
+          <div><dt>Tự đóng dự kiến</dt><dd>{{trial.expiresAt|date:'HH:mm dd/MM/yyyy':'+0700'}}</dd></div>
+        </dl>
+      </section>
+      <section class="trial-link-bar" aria-label="Truy cập chatbox chạy thử">
+        <label class="trial-link-label" for="trial-chatbox-url">Link chatbox chạy thử</label>
+        <div class="trial-link-input"><input id="trial-chatbox-url" aria-label="Link chatbox chạy thử" readonly [value]="trial.chatboxUrl" (click)="$any($event.target).select()"><button type="button" class="button secondary small" (click)="copyLink()">{{copied()?'Đã copy':'Copy'}}</button><a class="button secondary small" [href]="trial.chatboxUrl" target="_blank" rel="noopener">Mở ↗</a></div>
+      </section>
+    }
+    @if(trialId){
+      <nav class="trial-config-tabs" role="tablist" aria-label="Cấu hình phiên chạy thử" (keydown)="onTabKey($event,true)">
+        @for(item of trialTabs;track item.id){<button type="button" role="tab" [id]="'trial-config-tab-'+item.id" [attr.aria-controls]="'trial-config-panel-'+item.id" [attr.aria-selected]="tab()===item.id" [attr.tabindex]="tab()===item.id?0:-1" [class.selected]="tab()===item.id" (click)="selectTrialTab(item.id)">{{item.label}}</button>}
+      </nav>
+    }
+    @if(error()){<div class="alert error" role="alert">{{error()}} @if(conflict() || !saved()){<button type="button" class="text-button" (click)="load()" [disabled]="loading()">Tải cấu hình mới</button>}</div>}
+    @if(loading()){<div class="settings-loading" role="status">Đang tải thiết lập chatbot…</div>}
+    }
+    <div class="config-body" [attr.role]="trialId?'tabpanel':null" [attr.id]="trialId?'trial-config-panel-'+tab():null" [attr.aria-labelledby]="trialId?'trial-config-tab-'+tab():null">
+    @if(tab()==='trials'){<app-chatbot-trials/>}
+    @else if(tab()==='history'){
+      <section class="history-tab" aria-labelledby="settings-history-title"><div class="history-shell"><header class="history-header"><div><h2 id="settings-history-title">Lịch sử thay đổi</h2><p>Người thực hiện, thời điểm và nội dung của từng phiên bản.</p></div><button class="button secondary small" type="button" [disabled]="historyLoading()" (click)="refreshHistory()">Tải lại</button></header>@if(historyError()){<div class="alert error" role="alert">{{historyError()}}<button class="text-button" type="button" (click)="loadHistory()">Thử lại</button></div>}<div class="history-layout"><div class="history-list">@for(entry of history();track entry.id){<button type="button" class="history-entry" [class.selected]="selectedHistory()===entry.id" (click)="showHistory(entry)"><div><strong>Phiên bản {{entry.revision}}</strong>@if(entry.revision===saved()?.revision){<span class="current-label">Đang dùng</span>}</div><span>{{entry.actorName}}</span><time>{{entry.createdAt|date:'HH:mm · dd/MM/yyyy':'+0700'}}</time><small>@for(field of entry.changedFields;track field){<span>{{fieldLabels[field]}}</span>}@if(entry.documentChange){<span>Tài liệu</span>}</small></button>}@empty{<div class="history-empty">{{historyLoading()?'Đang tải lịch sử…':'Chưa có thay đổi nào.'}}</div>}@if(historyCursor()){<button type="button" class="button secondary small" [disabled]="historyLoading()" (click)="loadHistory(true)">{{historyLoading()?'Đang tải…':'Tải thêm'}}</button>}</div><div class="history-detail">@if(detailLoading()){<p class="muted" role="status">Đang tải nội dung thay đổi…</p>}@else if(historyDetail();as detail){<div class="detail-heading"><h3>Phiên bản {{detail.revision}}</h3><p>{{detail.actorName}} · {{detail.createdAt|date:'HH:mm dd/MM/yyyy':'+0700'}}</p></div>@if(detail.documentChange){<p class="muted">Tài liệu đã được cập nhật trong cấu hình. Mở mục Tài liệu để xem lịch sử từng nội dung.</p>}@for(field of detail.changedFields;track field){<section class="change-field"><h4>{{fieldLabels[field]}}</h4><div class="change-values"><div><span>Trước thay đổi</span>@if(field==='logoDataUrl'){@if(detail.previous.logoDataUrl){<img [src]="detail.previous.logoDataUrl" alt="Logo trước thay đổi">}@else{<p>Không có logo</p>}}@else{<pre>{{formatValue(detail.previous,field)}}</pre>}</div><div><span>Sau thay đổi</span>@if(field==='logoDataUrl'){@if(detail.settings.logoDataUrl){<img [src]="detail.settings.logoDataUrl" alt="Logo sau thay đổi">}@else{<p>Không có logo</p>}}@else{<pre>{{formatValue(detail.settings,field)}}</pre>}</div></div></section>}}@else{<div class="detail-empty"><i class="fa-regular fa-clock" aria-hidden="true"></i><h3>Mỗi thay đổi đều được lưu lại</h3><p>Chọn một phiên bản để xem người thực hiện, thời điểm và nội dung trước/sau.</p></div>}</div></div></div></section>
+    }
+    @else if(saved()){
+      @if(tab()==='settings'){
+        <form (ngSubmit)="$event.preventDefault()" novalidate class="settings-layout">
+          <aside class="settings-sidebar">
+          <nav class="settings-categories" aria-label="Các mục thiết lập">
+            @for(item of settingSections;track item.id){<button type="button" [class.selected]="section()===item.id" [attr.aria-current]="section()===item.id?'true':null" (click)="selectSection(item.id)"><span>{{item.label}}</span>@if(sectionHasErrors(item.id)){<i class="fa-solid fa-circle-exclamation" aria-label="Có lỗi cần sửa"></i>}</button>}
+          </nav>
+          <label class="settings-section-picker"><span>Mục thiết lập</span><select name="settingSection" [ngModel]="section()" (ngModelChange)="selectSection($event)">@for(item of settingSections;track item.id){<option [value]="item.id">{{item.label}}{{sectionHasErrors(item.id)?' · Có lỗi cần sửa':''}}</option>}</select></label>
+          @if(isDirty() || saving()){
+            <div class="settings-sidebar-actions">
+              <button class="button secondary" type="button" [disabled]="saving() || loading()" (click)="cancelChanges()">Hủy thay đổi</button>
+              <button class="button" type="button" [disabled]="saving() || logoLoading() || conflict()" (click)="save()">{{saving()?'Đang lưu…':'Lưu thiết lập'}}</button>
+            </div>
+          }
+          </aside>
+          <div class="settings-panel">
+            <fieldset class="settings-fields" [disabled]="saving() || loading()">
+@if(section()==='identity'){
+<section class="settings-card"><div class="section-heading"><div><h2>Nhận diện chatbot</h2><p>Tên và hình ảnh xuất hiện trên cửa sổ trò chuyện.</p></div></div>
+          <div class="card-body"><label for="chatbot-name">Tên chatbot <span class="required">*</span></label><app-clearable-field><input id="chatbot-name" name="chatbotName" [(ngModel)]="draft.name" maxlength="80" placeholder="Ví dụ: Trợ lý Khách sạn" [attr.aria-invalid]="!!errors()['name']" aria-describedby="name-error"></app-clearable-field>@if(errors()['name']){<p id="name-error" class="field-error">{{errors()['name']}}</p>}
+            <div class="logo-row"><div class="logo-asset">@if(draft.logoDataUrl){<img [src]="draft.logoDataUrl" alt="Logo chatbot">}@else{<i class="fa-regular fa-image" aria-hidden="true"></i>}</div><div><label>Logo chatbot</label><div class="logo-buttons"><label class="button secondary small upload-label" for="chatbot-logo">{{logoLoading()?'Đang xử lý ảnh…':'Chọn ảnh'}}<input id="chatbot-logo" type="file" accept="image/png,image/jpeg,image/webp" (change)="chooseLogo($event)" [disabled]="logoLoading()"></label>@if(draft.logoDataUrl){<button class="text-button" type="button" (click)="removeLogo()">Xóa ảnh</button>}</div><small>PNG, JPG hoặc WebP · Tối đa 5 MB</small></div></div>@if(errors()['logoDataUrl']){<p class="field-error" role="alert">{{errors()['logoDataUrl']}}</p>}
+            </div></section>
+}
+@if(section()==='greeting'){
+<section class="settings-card"><div class="section-heading"><div><h2>Lời chào</h2><p>Lời nhắn đầu tiên khi khách bắt đầu trò chuyện.</p></div></div><div class="card-body"><label for="chatbot-greeting">Nội dung lời chào <span class="required">*</span></label><app-clearable-field multiline><textarea id="chatbot-greeting" name="greeting" [(ngModel)]="draft.greeting" rows="4" maxlength="1000" placeholder="Xin chào! Mình có thể giúp gì cho bạn?" [attr.aria-invalid]="!!errors()['greeting']"></textarea></app-clearable-field><div class="field-foot"><span>Hiển thị khi khách mở hội thoại mới.</span><span>{{draft.greeting.length}}/1000</span></div>@if(errors()['greeting']){<p class="field-error">{{errors()['greeting']}}</p>}</div></section>
+}
+@if(section()==='languages'){
+<section class="settings-card"><div class="section-heading"><div><h2>Ngôn ngữ hỗ trợ</h2><p>Chọn các ngôn ngữ chatbot hỗ trợ khách hàng.</p></div></div><div class="card-body"><div class="language-grid">@for(language of languages;track language.code){<label class="language-option" [class.checked]="draft.languages.includes(language.code)"><input type="checkbox" [ngModel]="draft.languages.includes(language.code)" [name]="'language-'+language.code" (ngModelChange)="toggleLanguage(language.code,$event)"><span>{{language.label}}</span><span class="language-code">{{language.code.toUpperCase()}}</span></label>}</div>@if(errors()['languages']){<p class="field-error">{{errors()['languages']}}</p>}</div></section>
+}
+@if(section()==='suggestions'){
+<section class="settings-card"><div class="section-heading"><div><h2>Câu hỏi gợi ý <span class="section-count">{{draft.suggestedQuestions.length}}/8</span></h2><p>Giúp khách bắt đầu bằng những câu hỏi thường gặp.</p></div></div><div class="card-body"><div class="question-list">@for(question of draft.suggestedQuestions;track $index;let i=$index){<div class="question-row"><span class="question-index">{{i+1}}</span><app-clearable-field><input [name]="'question-'+i" [attr.aria-label]="'Câu hỏi gợi ý '+(i+1)" [(ngModel)]="draft.suggestedQuestions[i]" maxlength="120" placeholder="Nhập câu hỏi gợi ý…"></app-clearable-field><div class="question-actions"><button type="button" [attr.aria-label]="'Đưa câu hỏi '+(i+1)+' lên'" [disabled]="i===0" (click)="moveQuestion(i,-1)">↑</button><button type="button" [attr.aria-label]="'Đưa câu hỏi '+(i+1)+' xuống'" [disabled]="i===draft.suggestedQuestions.length-1" (click)="moveQuestion(i,1)">↓</button><button type="button" [attr.aria-label]="'Xóa câu hỏi '+(i+1)" (click)="removeQuestion(i)"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button></div></div>}@empty{<p class="muted">Chưa có câu hỏi gợi ý. Bạn có thể thêm tối đa 8 câu.</p>}</div>@if(errors()['suggestedQuestions']){<p class="field-error">{{errors()['suggestedQuestions']}}</p>}<button class="add-question" type="button" [disabled]="draft.suggestedQuestions.length>=8" (click)="addQuestion()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm câu hỏi</button></div></section>
+}
+@if(section()==='hours'){
+<section class="settings-card"><div class="section-heading"><div><h2>Giờ trực</h2><p>Lịch tiếp nhận của nhân viên theo giờ Việt Nam.</p></div></div><div class="card-body"><div class="working-hours">@for(day of weekDays;track day.day){<div class="working-day"><label><input type="checkbox" [name]="'day-enabled-'+day.day" [(ngModel)]="shift(day.day).enabled">{{day.label}}</label><div><input type="time" [name]="'day-start-'+day.day" [attr.aria-label]="'Giờ bắt đầu '+day.label" [(ngModel)]="shift(day.day).start" [disabled]="!shift(day.day).enabled"><span>–</span><input type="time" [name]="'day-end-'+day.day" [attr.aria-label]="'Giờ kết thúc '+day.label" [(ngModel)]="shift(day.day).end" [disabled]="!shift(day.day).enabled"></div></div>}</div><small>Giờ bắt đầu bằng giờ kết thúc: trực cả ngày. Ca kết thúc sớm hơn giờ bắt đầu được tính sang ngày tiếp theo.</small><div class="working-hours-note">Ngoài giờ trực, yêu cầu vẫn được giữ trong hàng đợi. Thông báo và thời điểm ca tiếp theo được lấy tự động từ lịch này.</div></div></section>
+}
+            </fieldset>
+          </div>
+        </form>
+      }@else{<app-chatbot-documents [prefix]="apiPrefix" (changed)="documentsChanged()"/>}
+    }
+    </div>
+  </div>
+</div>
+

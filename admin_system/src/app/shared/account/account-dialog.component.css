@@ -1,0 +1,15 @@
+.account-dialog{width:448px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--ui-hairline);border-radius:8px;background:var(--ui-canvas);box-shadow:none;color:var(--ui-ink)}
+.account-dialog[open]{display:flex;flex-direction:column}.account-dialog.wide{width:768px}.account-dialog::backdrop{background:rgb(22 21 19 / .4)}
+.account-dialog>header{padding:20px 24px;background:var(--ui-canvas-soft);border-bottom:1px solid var(--ui-hairline)}
+.account-dialog h2{font-size:20px;font-weight:800;line-height:1.2;color:var(--ui-ink)}
+.dialog-body{padding:24px}.dialog-body footer{margin:24px -24px -24px;padding:20px 24px;background:var(--ui-canvas-soft);border-top:1px solid var(--ui-hairline)}
+.profile-input{width:100%;border:1px solid var(--ui-field-border);border-radius:6px;background:var(--ui-canvas);padding:12px 18px;font-size:16px;line-height:1.4;color:var(--ui-ink);box-shadow:none}.profile-input:hover{background:var(--ui-canvas-soft)}.profile-input.pr-11{padding-right:44px}.profile-input.pr-9{padding-right:36px}
+.dialog-body .h-56{border:1px solid var(--ui-hairline);border-radius:8px;background:var(--ui-canvas-tint);box-shadow:none;color:var(--ui-primary-pressed)}
+.account-dialog .verify-box{border-color:var(--ui-hairline);border-radius:8px}
+.password-session-setting{min-width:0;margin:0;padding:0;border:0}
+.password-session-option{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding-top:12px;border-top:1px solid var(--ui-hairline);color:var(--ui-ink);font-size:14px;line-height:20px;cursor:pointer}
+.account-switch{position:relative;appearance:none;flex:0 0 40px;width:40px;height:24px;margin:0;padding:0;border:0;border-radius:9999px;background:var(--ui-field-border);cursor:pointer;transition:background .15s}
+.account-switch::before{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ui-canvas);content:'';transition:transform .15s}
+.account-switch:checked{background:var(--ui-band-forest)}.account-switch:checked::before{transform:translateX(16px)}.account-switch:disabled{opacity:.6;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.account-switch,.account-switch::before{transition:none}}
+@media(max-width:600px){.account-dialog{max-height:calc(100dvh - 24px)}.account-dialog>header{padding:18px 20px}.account-dialog h2{font-size:18px}.dialog-body{padding:20px}.dialog-body footer{margin:24px -20px -20px;padding:18px 20px}.dialog-body .h-56{width:176px;height:176px}}

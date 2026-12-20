@@ -1,0 +1,14 @@
+<div class="profile-menu" (click)="$event.stopPropagation()">
+  <button #trigger type="button" class="profile-trigger" aria-label="Menu tài khoản" [attr.aria-expanded]="menuOpen()" (click)="toggleMenu()">
+    <span class="profile-avatar">@if(avatar.source();as source){<img [src]="source" alt="Ảnh đại diện">}@else{<i class="fa-regular fa-user" aria-hidden="true"></i>}</span>
+    <span class="profile-caption"><span class="profile-full-name">{{store.user()?.fullName}}</span><span class="profile-user-code">Mã người dùng: {{store.user()?.code}}</span></span>
+    <i class="fa-solid fa-angle-down profile-chevron" [class.rotate-180]="menuOpen()" aria-hidden="true"></i>
+  </button>
+  @if(menuOpen()){
+    <div class="dropdown account-dropdown">
+      @for(action of actions;track action.kind){<button type="button" (click)="open(action.kind)"><i [class]="action.icon" aria-hidden="true"></i><span>{{action.label}}</span></button>}
+      <button type="button" [disabled]="loggingOut()" (click)="logout()"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span>{{loggingOut()?'Đang đăng xuất…':'Đăng xuất'}}</span></button>
+    </div>
+  }
+</div>
+@if(active();as action){<app-account-dialog [kind]="action" (close)="closeDialog()" (saved)="showNotice($event)"/>}

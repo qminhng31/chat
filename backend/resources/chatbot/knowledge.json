@@ -1,0 +1,428 @@
+{
+  "version": 5,
+  "property_id": "pond-villa",
+  "settings": {
+    "capacity_ceiling_including_children": 15,
+    "cleaning_fee_per_night": 300000,
+    "calendar_includes_cleaning": true,
+    "hotline": {
+      "name": "Lan",
+      "phone": "0903096688"
+    },
+    "caretaker": {
+      "name": "chú Khanh",
+      "phone": "0975945786"
+    }
+  },
+  "documents": [
+    {
+      "id": "identity",
+      "title": "Pond Villa – Nhà Ao: hình thức thuê",
+      "aliases": [
+        "Pond",
+        "Nhà Ao",
+        "villa",
+        "nguyên khu",
+        "riêng tư",
+        "private",
+        "whole property",
+        "chính chủ"
+      ],
+      "content": "Pond Villa – Nhà Ao cho thuê nguyên khu riêng biệt, chỉ đón một đoàn trong cùng kỳ ở. Nhà, bể bơi và khuôn viên dành riêng cho đoàn, không dùng chung với khách khác. Khách đặt trực tiếp với chủ nhà. Giá thuê là giá nguyên khu; đoàn ít người vẫn áp dụng giá nguyên khu."
+    },
+    {
+      "id": "location",
+      "title": "Địa chỉ",
+      "aliases": [
+        "địa chỉ",
+        "ở đâu",
+        "Kim Anh",
+        "Sóc Sơn",
+        "Hà Nội",
+        "location",
+        "address",
+        "đường đi"
+      ],
+      "content": "Địa chỉ Pond Villa – Nhà Ao: thôn Lâm Trường, phường Kim Anh, Hà Nội."
+    },
+    {
+      "id": "capacity",
+      "title": "Sức chứa và số khách",
+      "aliases": [
+        "sức chứa",
+        "bao nhiêu người",
+        "đoàn đông",
+        "15 người",
+        "16 người",
+        "trẻ em",
+        "capacity",
+        "guests",
+        "group size"
+      ],
+      "content": "Pond Villa – Nhà Ao phù hợp đoàn 8–12 khách, tối đa 15 khách tính tất cả người lưu trú, kể cả trẻ em và em bé. Thông tin số khách đặt phòng là tổng số khách của cả đoàn; không cần tách người lớn/trẻ em hoặc cung cấp tuổi. Đoàn trên 15 khách cần nhân viên xem xét và chấp thuận trước khi đặt."
+    },
+    {
+      "id": "bedrooms",
+      "title": "Phòng ngủ, giường đôi, WC chung và WC riêng",
+      "aliases": [
+        "phòng ngủ",
+        "khu ngủ",
+        "giường",
+        "giường đôi",
+        "phòng riêng",
+        "phòng cộng đồng",
+        "cặp đôi",
+        "nhà vệ sinh",
+        "WC",
+        "WC chung",
+        "WC riêng",
+        "nhà vệ sinh chung",
+        "nhà vệ sinh riêng",
+        "phòng tắm",
+        "bedroom",
+        "double bed",
+        "bathroom",
+        "ensuite"
+      ],
+      "content": "Pond Villa – Nhà Ao có 3 phòng ngủ với tổng cộng 6 giường đôi: 1 phòng có 1 giường đôi và nhà vệ sinh riêng; 1 phòng cộng đồng có 2 giường đôi; 1 phòng cộng đồng có 3 giường đôi. Tổng cộng có 2 WC: 1 WC chung và 1 WC riêng trong phòng có 1 giường đôi."
+    },
+    {
+      "id": "pool",
+      "title": "Bể bơi riêng và bể trẻ em",
+      "aliases": [
+        "bể bơi",
+        "hồ bơi",
+        "bể trẻ em",
+        "độ sâu",
+        "kích thước",
+        "pool",
+        "swimming",
+        "children pool"
+      ],
+      "content": "Pond Villa – Nhà Ao có bể bơi riêng kích thước 12 × 6 m, sâu thoải khoảng 1,1–1,4 m và một bể ngâm nhỏ cho trẻ em. Bể bơi chỉ phục vụ đoàn thuê nguyên khu."
+    },
+    {
+      "id": "water-safety",
+      "title": "Ao và an toàn gần nước",
+      "aliases": [
+        "ao",
+        "rào chắn",
+        "trông trẻ",
+        "an toàn",
+        "đuối nước",
+        "pond",
+        "fence",
+        "safety"
+      ],
+      "content": "Ao tại Pond Villa – Nhà Ao sâu khoảng 1 m và không có rào chắn. Nhà có cửa kính. Người lớn cần giám sát trẻ liên tục khi ở gần ao và bể bơi."
+    },
+    {
+      "id": "kitchen",
+      "title": "Bếp và khu BBQ",
+      "aliases": [
+        "bếp",
+        "nấu ăn",
+        "nướng",
+        "BBQ",
+        "gia vị",
+        "nồi",
+        "bát đũa",
+        "kitchen",
+        "cooking",
+        "grill"
+      ],
+      "content": "Pond Villa – Nhà Ao có bếp từ, ấm siêu tốc, lò vi sóng, tủ lạnh, nồi, bát đũa, gia vị cơ bản và bếp nướng BBQ. Khách có thể mang đồ ăn, đồ uống để tự nấu và nướng."
+    },
+    {
+      "id": "toiletries",
+      "title": "Đồ dùng cá nhân",
+      "aliases": [
+        "khăn",
+        "bàn chải",
+        "kem đánh răng",
+        "máy sấy",
+        "dầu gội",
+        "sữa tắm",
+        "nước uống",
+        "toiletries",
+        "shampoo",
+        "towels"
+      ],
+      "content": "Pond Villa – Nhà Ao có sẵn khăn tắm, bàn chải, kem đánh răng, máy sấy tóc, dầu gội và sữa tắm. Khách tự chuẩn bị nước uống."
+    },
+    {
+      "id": "electronics",
+      "title": "Wifi và điều hòa",
+      "aliases": [
+        "wifi",
+        "internet",
+        "điều hòa",
+        "tivi",
+        "TV",
+        "máy chiếu",
+        "máy phát",
+        "mất điện",
+        "AC",
+        "air conditioning",
+        "generator"
+      ],
+      "content": "Pond Villa – Nhà Ao có wifi và điều hòa."
+    },
+    {
+      "id": "parking",
+      "title": "Chỗ đỗ ô tô",
+      "aliases": [
+        "ô tô",
+        "đỗ xe",
+        "xe lớn",
+        "bãi xe",
+        "parking",
+        "car"
+      ],
+      "content": "Pond Villa – Nhà Ao có chỗ đỗ khoảng 3–4 ô tô."
+    },
+    {
+      "id": "recreation",
+      "title": "Tiện ích vui chơi đã gồm trong giá",
+      "aliases": [
+        "sân vườn",
+        "xích đu",
+        "bi a",
+        "bida",
+        "câu cá",
+        "dụng cụ",
+        "fishing",
+        "billiards",
+        "garden",
+        "swing"
+      ],
+      "content": "Sân vườn, xích đu, bi-a, câu cá và các dụng cụ tương ứng tại Pond Villa – Nhà Ao đều nằm trong giá thuê nguyên khu."
+    },
+    {
+      "id": "nearby",
+      "title": "Dịch vụ và điểm tham quan gần nhà",
+      "aliases": [
+        "chợ",
+        "tạp hóa",
+        "hiệu thuốc",
+        "tham quan",
+        "Việt Phủ Thành Chương",
+        "Đồng Đò",
+        "nearby",
+        "pharmacy",
+        "market",
+        "sightseeing"
+      ],
+      "content": "Trong phạm vi khoảng 3 km quanh Pond Villa – Nhà Ao có chợ, cửa hàng tạp hóa và hiệu thuốc. Các điểm tham quan gần nhà gồm Việt Phủ Thành Chương và hồ Đồng Đò."
+    },
+    {
+      "id": "calendar-price",
+      "title": "Giá thuê và phí vệ sinh",
+      "aliases": [
+        "giá",
+        "báo giá",
+        "tổng tiền",
+        "phí",
+        "phụ thu",
+        "vệ sinh",
+        "rửa bát",
+        "thuế",
+        "price",
+        "quote",
+        "cleaning",
+        "fees",
+        "total"
+      ],
+      "content": "Giá thuê nguyên khu Pond Villa – Nhà Ao tính theo từng đêm lưu trú. Phí vệ sinh chung 300.000đ/đêm đã nằm trong giá thuê, không thu thêm lần nữa. Khoản phí này chỉ dành cho vệ sinh chung. Giá thuê không bao gồm đồ ăn, đồ uống."
+    },
+    {
+      "id": "guest-fees",
+      "title": "Phụ thu người và trẻ em",
+      "aliases": [
+        "phụ thu người",
+        "người lớn",
+        "trẻ em",
+        "tuổi",
+        "em bé",
+        "sinh năm",
+        "200k",
+        "100k",
+        "extra guest",
+        "children",
+        "child pricing"
+      ],
+      "content": "Tiêu chuẩn tính phụ thu tại Pond Villa – Nhà Ao là 15 suất. Người từ 12 tuổi tính như người lớn. Khi nhân viên chấp thuận đoàn vượt 15 người, phụ thu người lớn từ người thứ 16 là 200.000đ/người/đêm. Trẻ 6–11 tuổi nằm trong 15 suất không phụ thu; khi vượt tiêu chuẩn, xếp người lớn vào suất trước, rồi tính trẻ vượt suất 100.000đ/bé/đêm. Trẻ dưới 5 tuổi miễn phí; bé đúng 5 tuổi được linh động theo năm sinh, trong năm 2026 trẻ sinh năm 2021 trở về sau được miễn phí. Mọi trẻ em và em bé vẫn tính vào tổng số khách lưu trú. Đoàn trên 15 người cần nhân viên chấp thuận trước khi đặt."
+    },
+    {
+      "id": "payment",
+      "title": "Thanh toán bằng QR mock",
+      "aliases": [
+        "cọc",
+        "thanh toán",
+        "trả tiền",
+        "còn lại",
+        "deposit",
+        "payment",
+        "balance",
+        "QR thanh toán",
+        "QR mock",
+        "QR"
+      ],
+      "content": "Nhà gửi ảnh QR mock cho khoản cọc hoặc số dư của từng lần đặt phòng. Số tiền theo booking hiện tại. QR thử nghiệm không chuyển tiền; khi nhân viên đánh dấu thanh toán thành công, Nhà tự báo đã nhận tiền và gửi thông tin booking đã xác minh. Khách không cần nhắn lại hoặc gửi ảnh. Chỉ xác nhận booking có cọc khi đã nhận đủ cọc và còn hiệu lực giữ chỗ. Booking không yêu cầu cọc có thể UNPAID và vẫn giữ lịch. Hủy và hoàn tiền là hai việc riêng; hoàn tiền cần nhân viên xử lý."
+    },
+    {
+      "id": "checkin-out",
+      "title": "Giờ nhận, trả và trả muộn",
+      "aliases": [
+        "nhận phòng",
+        "trả phòng",
+        "nhận nhà",
+        "trả nhà",
+        "sớm",
+        "muộn",
+        "check in",
+        "check out",
+        "early",
+        "late"
+      ],
+      "content": "Giờ nhận nhà tại Pond Villa – Nhà Ao là 14:00; giờ trả nhà là 12:00. Nhận sớm hoặc trả muộn cần được nhân viên chấp thuận tùy lịch. Phí trả muộn là 200.000đ/giờ khi được chấp thuận."
+    },
+    {
+      "id": "cancellation",
+      "title": "Chính sách hủy và trường hợp chủ nhà hủy",
+      "aliases": [
+        "hủy",
+        "huỷ",
+        "hoàn cọc",
+        "hoàn tiền",
+        "đổi ngày",
+        "mưa bão",
+        "bất khả kháng",
+        "bảo lưu",
+        "pass",
+        "cancel",
+        "refund",
+        "storm",
+        "transfer",
+        "đổi đêm lưu trú"
+      ],
+      "content": "Chính sách hủy tại Pond Villa – Nhà Ao tính theo thời gian còn lại trước giờ nhận nhà. Còn không quá 24 giờ: không được hủy. Còn trên 24 giờ đến hết 3 ngày: phí hủy bằng 50% tiền cọc. Còn trên 3 ngày: được hủy; nhân viên xác nhận số tiền hoàn và cách xử lý. Nếu chủ nhà hủy, khách được hoàn toàn bộ trong vòng một tuần. Yêu cầu đổi đêm lưu trú, chuyển booking cho người khác hoặc bảo lưu do thời tiết cần nhân viên xem xét."
+    },
+    {
+      "id": "pets",
+      "title": "Thú cưng",
+      "aliases": [
+        "thú cưng",
+        "chó",
+        "mèo",
+        "pet",
+        "dog",
+        "cat"
+      ],
+      "content": "Pond Villa – Nhà Ao cho phép khách mang thú cưng. Chủ nuôi tự trông coi, chăm sóc và bảo đảm an toàn cho thú cưng. Nhà không nhận trách nhiệm trông giữ hoặc bảo đảm an toàn, sức khỏe của thú cưng."
+    },
+    {
+      "id": "invoice",
+      "title": "Hóa đơn VAT và hợp đồng",
+      "aliases": [
+        "hóa đơn",
+        "hoá đơn",
+        "VAT",
+        "hợp đồng",
+        "công ty",
+        "invoice",
+        "contract"
+      ],
+      "content": "Pond Villa – Nhà Ao có hỗ trợ hóa đơn VAT và hợp đồng. Nhân viên hỗ trợ chứng từ theo yêu cầu cụ thể của khách."
+    },
+    {
+      "id": "house-rules",
+      "title": "Nội quy lưu trú",
+      "aliases": [
+        "nội quy",
+        "ồn",
+        "karaoke",
+        "22h",
+        "chất cấm",
+        "bóng cười",
+        "cháy nổ",
+        "rules",
+        "noise",
+        "drugs",
+        "fireworks"
+      ],
+      "content": "Khách lưu trú tại Pond Villa – Nhà Ao cần giữ yên tĩnh sau 22:00. Nghiêm cấm sử dụng chất cấm, thực hiện hoạt động trái pháp luật hoặc sử dụng đồ gây cháy nổ."
+    },
+    {
+      "id": "events",
+      "title": "Trang trí và sự kiện",
+      "aliases": [
+        "trang trí",
+        "sinh nhật",
+        "bánh",
+        "sự kiện",
+        "setup",
+        "decoration",
+        "birthday",
+        "cake",
+        "event"
+      ],
+      "content": "Khách được tự trang trí và tổ chức sự kiện tại Pond Villa – Nhà Ao nhưng cần thông báo trước cho Nhà. Nhà không cung cấp dịch vụ bánh, trang trí hoặc tổ chức sự kiện thuê ngoài."
+    },
+    {
+      "id": "free-extras",
+      "title": "Than, đá, loa và lửa trại",
+      "aliases": [
+        "than",
+        "đá",
+        "loa",
+        "micro",
+        "lửa trại",
+        "charcoal",
+        "ice",
+        "speaker",
+        "microphone",
+        "campfire",
+        "free"
+      ],
+      "content": "Than nướng, đá, loa kéo kèm micro và lửa trại tại Pond Villa – Nhà Ao đều miễn phí. Khách trao đổi trước với nhân viên hoặc quản gia về nhu cầu chuẩn bị."
+    },
+    {
+      "id": "food-transport",
+      "title": "Ăn uống và xe đưa đón",
+      "aliases": [
+        "đồ ăn",
+        "set ăn",
+        "menu",
+        "BBQ set",
+        "xe đưa đón",
+        "đón sân bay",
+        "food",
+        "catering",
+        "pickup",
+        "transport",
+        "shuttle"
+      ],
+      "content": "Pond Villa – Nhà Ao có thể chuẩn bị đồ ăn hoặc set BBQ. Menu và giá được trao đổi với nhân viên theo nhu cầu của đoàn. Nhà không hỗ trợ xe đưa đón."
+    },
+    {
+      "id": "contacts",
+      "title": "Liên hệ, khẩn cấp và đồ thất lạc",
+      "aliases": [
+        "hotline",
+        "điện thoại",
+        "sđt",
+        "quản gia",
+        "Lan",
+        "Khanh",
+        "khẩn cấp",
+        "thất lạc",
+        "quên đồ",
+        "contact",
+        "emergency",
+        "lost items"
+      ],
+      "content": "Hotline Pond Villa – Nhà Ao: Lan – 0903096688. Quản gia: chú Khanh – 0975945786. Chú Khanh là đầu mối hỗ trợ khẩn cấp và ngoài giờ. Khách cần tìm đồ thất lạc có thể nhắn Lan hoặc chú Khanh. Thời gian phản hồi của nhân viên không cố định."
+    }
+  ]
+}
